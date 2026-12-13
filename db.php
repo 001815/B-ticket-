@@ -2,8 +2,8 @@
 
 $host = "sql204.infinityfree.com";
 $dbname = "if0_42745469_bticket_db";
-$username = "if0_42745469";
-$password = "vaden2027";
+$username = "jong";
+$password = "vaden12345";
 
 try {
 
