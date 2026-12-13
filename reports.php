@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . "/session.php";
 
 require_once __DIR__ . "/db.php";
 
@@ -488,6 +488,7 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
     </div>
 
     <script src="jquery-3.7.1.min.js"></script>
+<script src="esc.js"></script>
     <script src="vendor/js/bootstrap.bundle.min.js"></script>
 
     <script>
@@ -557,7 +558,7 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
                 } else {
                     r.top_agencies.forEach(function (a, i) {
                         agenciesHtml += `<div class="rank-row">
-                    <span><span class="rank-badge">${i + 1}</span>${a.name}</span>
+                    <span><span class="rank-badge">${i + 1}</span>${esc(a.name)}</span>
                     <strong>XAF ${Number(a.revenue).toLocaleString()}</strong>
                 </div>`;
                     });
@@ -572,7 +573,7 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
                 } else {
                     r.top_routes.forEach(function (rt, i) {
                         routesHtml += `<div class="rank-row">
-                    <span><span class="rank-badge">${i + 1}</span>${rt.from_city} &rarr; ${rt.to_city}</span>
+                    <span><span class="rank-badge">${i + 1}</span>${esc(rt.from_city)} &rarr; ${esc(rt.to_city)}</span>
                     <strong>${rt.bookings} trips</strong>
                 </div>`;
                     });

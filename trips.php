@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . "/session.php";
 require_once __DIR__ . "/db.php";
 
 $from = trim($_GET["from"] ?? "");
@@ -20,6 +20,8 @@ if ($from && $to && $travelDate) {
         JOIN buses ON trips.bus_id = buses.id
         JOIN agencies ON trips.agency_id = agencies.id
         WHERE trips.from_city = ? AND trips.to_city = ? AND trips.travel_date = ? AND trips.status = 'Active'
+          AND buses.status = 'Active' AND agencies.status = 'Active'
+          AND TIMESTAMP(trips.travel_date, trips.departure_time) > NOW()
         ORDER BY trips.departure_time ASC
     ");
     $stmt->execute([$from, $to, $travelDate]);

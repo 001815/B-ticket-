@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . "/session.php";
 
 if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "passenger") {
     $return = urlencode("seats-selection.php" . (isset($_GET["trip_id"]) ? "?trip_id=" . urlencode($_GET["trip_id"]) : ""));

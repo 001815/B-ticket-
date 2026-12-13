@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . "/session.php";
 
 if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "admin") {
     header("Location: login.php");
@@ -728,6 +728,7 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
     </div>
 
     <script src="jquery-3.7.1.min.js"></script>
+<script src="esc.js"></script>
     <script src="vendor/js/bootstrap.bundle.min.js"></script>
     <script>
 
@@ -853,7 +854,7 @@ No agencies found
 
 <img
 
-src="uploads/${a.logo}"
+src="uploads/${encodeURIComponent(a.logo)}"
 
 class="agency-logo"
 
@@ -861,19 +862,19 @@ onerror="this.src='assets/images/default-agency.png'">
 
 </td>
 
-<td>${a.name}</td>
+<td>${esc(a.name)}</td>
 
-<td>${a.code}</td>
+<td>${esc(a.code)}</td>
 
-<td>${a.admin_email}</td>
+<td>${esc(a.admin_email)}</td>
 
-<td>${a.phone}</td>
+<td>${esc(a.phone)}</td>
 
 <td>
 
 <span class="badge ${a.status == "Active" ? "badge-active" : "badge-suspended"}">
 
-${a.status}
+${esc(a.status)}
 
 </span>
 

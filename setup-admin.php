@@ -2,14 +2,24 @@
 /*
 ================================================================
  ONE-TIME SETUP SCRIPT
- Run this once in your browser (e.g. http://localhost/tripgo/setup-admin.php)
- after importing schema.sql, to create the first Super Admin account.
- This file deletes itself automatically after a successful run,
- so it can never be used again (or reused by someone else).
+ 1. Put a long random "setup_key" in db.local.php.
+ 2. Open  setup-admin.php?key=YOUR_KEY  in your browser (after importing
+    schema.sql) to create the first Super Admin account.
+ 3. The script refuses to run without the key, refuses to run if an admin
+    already exists, and tries to delete itself after success. Delete it
+    manually (and clear setup_key) if it is still there afterwards.
 ================================================================
 */
 
-require_once "db.php";
+require_once __DIR__ . "/session.php";
+require_once __DIR__ . "/db.php";
+
+// Disabled unless a setup key is configured AND supplied.
+$suppliedKey = (string) ($_GET["key"] ?? $_POST["key"] ?? "");
+if (SETUP_KEY === "" || !hash_equals(SETUP_KEY, $suppliedKey)) {
+    http_response_code(404);
+    exit("Not found.");
+}
 
 $done = false;
 $error = "";
@@ -20,13 +30,13 @@ $adminExists = $check->fetch(PDO::FETCH_ASSOC)["total"] > 0;
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && !$adminExists) {
 
-    $fullName = trim($_POST["full_name"]);
-    $email    = trim($_POST["email"]);
-    $phone    = trim($_POST["phone"]);
-    $password = $_POST["password"];
+    $fullName = trim($_POST["full_name"] ?? "");
+    $email    = strtolower(trim($_POST["email"] ?? ""));
+    $phone    = preg_replace('/[\s-]+/', "", trim($_POST["phone"] ?? ""));
+    $password = $_POST["password"] ?? "";
 
-    if (empty($fullName) || empty($email) || empty($phone) || strlen($password) < 6) {
-        $error = "Please fill in all fields (password must be at least 6 characters).";
+    if (empty($fullName) || !filter_var($email, FILTER_VALIDATE_EMAIL) || !preg_match('/^\+?[0-9]{8,15}$/', $phone) || strlen($password) < 10) {
+        $error = "Please fill in all fields with valid values (password must be at least 10 characters).";
     } else {
         $hashed = password_hash($password, PASSWORD_DEFAULT);
 
@@ -49,7 +59,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$adminExists) {
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>TripGo | Initial Setup</title>
+<title>B-Ticket | Initial Setup</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
 body{font-family:Segoe UI,sans-serif;background:#f4f7fc;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;}
@@ -66,7 +76,7 @@ a{color:#0d6efd;}
 </head>
 <body>
 <div class="card">
-<h2><i class="fa fa-bus"></i> TripGo Setup</h2>
+<h2><i class="fa fa-bus"></i> B-Ticket Setup</h2>
 
 <?php if ($adminExists && !$done): ?>
     <div class="msg err">A super admin account already exists. This setup script is disabled. You can delete setup-admin.php manually.</div>
@@ -85,6 +95,7 @@ a{color:#0d6efd;}
     <?php endif; ?>
 
     <form method="POST">
+        <input type="hidden" name="key" value="<?php echo htmlspecialchars($suppliedKey); ?>">
         <label>Full Name</label>
         <input type="text" name="full_name" required>
 

@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . "/session.php";
 require_once __DIR__ . "/db.php";
 
 if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "agency") {
@@ -84,6 +84,43 @@ body.dark-mode .text-muted{
 color:#a2abc0 !important;
 }
 
+/* Shared agency identity styling: agency name is loaded dynamically per account. */
+.agency-welcome{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:18px 22px;
+    margin-bottom:22px;
+    background:linear-gradient(115deg,#fff 0%,#f7f9fc 72%,#fff4f2 100%);
+    border:1px solid #e8edf5;
+    border-left:5px solid var(--primary);
+    border-radius:14px;
+    box-shadow:0 4px 18px rgba(15,23,42,.06);
+}
+.agency-welcome-mark{
+    width:54px;height:54px;flex:0 0 54px;
+    display:grid;place-items:center;border-radius:13px;
+    color:#fff;background:linear-gradient(135deg,var(--primary),#1d70c9);
+    font-size:23px;
+}
+.agency-eyebrow{
+    display:block;margin-bottom:4px;color:#64748b;
+    font-size:11px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;
+}
+.agency-welcome h3{font-size:clamp(18px,2vw,25px);line-height:1.25;}
+.agency-welcome .agency-subtitle{font-size:14px;color:#64748b;}
+body.dark-mode .agency-welcome{
+    background:linear-gradient(115deg,#1c2333,#202b3e);
+    border-color:#2c3549;border-left-color:#4f9cf9;
+}
+body.dark-mode .agency-eyebrow,body.dark-mode .agency-welcome .agency-subtitle{color:#a2abc0;}
+@media(max-width:767px){
+    .agency-welcome{padding:14px;gap:12px;align-items:flex-start;}
+    .agency-welcome-mark{width:44px;height:44px;flex-basis:44px;font-size:19px;}
+}
+
+
 </style>
 
 </head>
@@ -135,22 +172,23 @@ color:#a2abc0 !important;
     <!-- Main -->
     <div class="main-content">
 
-        <!-- Topbar -->
-        <div class="topbar d-flex justify-content-between align-items-center">
+        <!-- Shared Agency Admin header: identity and data are specific to the logged-in agency -->
+        <div class="topbar d-flex justify-content-between align-items-center agency-welcome">
 
-            <div>
-
-                <h3 class="fw-bold mb-0">
-                    Welcome,
-                    <span id="adminName">Agency Admin</span>
-                </h3>
-
-                <small class="text-muted">
-                    <span id="agencyName">
-                        Loading Agency...
-                    </span>
-                </small>
-
+            <div class="d-flex align-items-center gap-3">
+                <div class="agency-welcome-mark" aria-hidden="true">
+                    <i class="fa-solid fa-bus"></i>
+                </div>
+                <div>
+                    <span class="agency-eyebrow">Agency workspace</span>
+                    <h3 class="fw-bold mb-1">
+                        Welcome, <span id="adminName">Agency Admin</span>
+                    </h3>
+                    <div class="agency-subtitle">
+                        <i class="fa-solid fa-building me-1"></i>
+                        <span id="agencyName">Loading Agency...</span>
+                    </div>
+                </div>
             </div>
 
             <div class="text-end d-flex align-items-center gap-3">
@@ -638,6 +676,7 @@ color:#a2abc0 !important;
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script src="jquery-3.7.1.min.js"></script>
+<script src="esc.js"></script>
 
 <script src="vendor/js/bootstrap.bundle.min.js"></script>
 
@@ -750,7 +789,7 @@ let html="";
 r.today_trips.forEach(function(t){
 
 html+=`<li class="list-group-item d-flex justify-content-between align-items-center">
-<span>${t.from_city} &rarr; ${t.to_city}</span>
+<span>${esc(t.from_city)} &rarr; ${esc(t.to_city)}</span>
 <span class="badge bg-primary">${t.departure_time}</span>
 </li>`;
 
@@ -770,7 +809,7 @@ let html="";
 
 r.activity.forEach(function(a){
 
-html+=`<li class="list-group-item">${a.message}</li>`;
+html+=`<li class="list-group-item">${esc(a.message)}</li>`;
 
 });
 
@@ -800,12 +839,12 @@ trips.slice(0,5).forEach(function(t){
 let badge=t.status==="Active"?"success":(t.status==="Cancelled"?"danger":"secondary");
 
 html+=`<tr>
-<td>${t.from_city} &rarr; ${t.to_city}</td>
+<td>${esc(t.from_city)} &rarr; ${esc(t.to_city)}</td>
 <td>${t.travel_date}</td>
 <td>${t.departure_time}</td>
-<td>${t.bus_plate}</td>
+<td>${esc(t.bus_plate)}</td>
 <td>${t.booked}/${t.total_seats}</td>
-<td><span class="badge bg-${badge}">${t.status}</span></td>
+<td><span class="badge bg-${badge}">${esc(t.status)}</span></td>
 <td><a href="manage-trips.php" class="btn btn-sm btn-outline-primary"><i class="fa fa-eye"></i></a></td>
 </tr>`;
 
@@ -844,11 +883,11 @@ bookings.slice(0,5).forEach(function(b){
 let badge=b.status==="Confirmed"?"success":(b.status==="Cancelled"?"danger":"warning");
 
 html+=`<tr>
-<td>${b.passenger_name}</td>
-<td>${b.from_city} &rarr; ${b.to_city}</td>
-<td>${b.seat_number}</td>
+<td>${esc(b.passenger_name)}</td>
+<td>${esc(b.from_city)} &rarr; ${esc(b.to_city)}</td>
+<td>${esc(b.seat_number)}</td>
 <td>XAF ${Number(b.amount).toLocaleString()}</td>
-<td><span class="badge bg-${badge}">${b.status}</span></td>
+<td><span class="badge bg-${badge}">${esc(b.status)}</span></td>
 <td><a href="manage-bookings.php" class="btn btn-sm btn-outline-success"><i class="fa fa-eye"></i></a></td>
 </tr>`;
 

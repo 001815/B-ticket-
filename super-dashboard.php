@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . "/session.php";
 
 require_once __DIR__ . "/db.php";
 
@@ -994,7 +994,7 @@ while($booking=$recentBookings->fetch(PDO::FETCH_ASSOC)){
                             <tr>
 
                                 <td>
-                                    <?= $booking["reference"] ?>
+                                    <?= htmlspecialchars($booking["reference"]) ?>
                                 </td>
 
                                 <td>
@@ -1016,7 +1016,7 @@ while($booking=$recentBookings->fetch(PDO::FETCH_ASSOC)){
                                 </td>
 
                                 <td>
-                                    <?= $booking["seat_no"] ?>
+                                    <?= htmlspecialchars($booking["seat_no"]) ?>
                                 </td>
 
                                 <td>
@@ -1031,7 +1031,7 @@ while($booking=$recentBookings->fetch(PDO::FETCH_ASSOC)){
 
                                     <span class="badge bg-success">
 
-                                        <?= $booking["status"] ?>
+                                        <?= htmlspecialchars($booking["status"]) ?>
 
                                     </span>
 
@@ -1075,6 +1075,7 @@ while($booking=$recentBookings->fetch(PDO::FETCH_ASSOC)){
     <script src="jquery-3.7.1.min.js"></script>
 
     <script src="vendor/js/bootstrap.bundle.min.js"></script>
+
 
     <script>
 
