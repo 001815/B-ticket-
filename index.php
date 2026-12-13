@@ -1289,7 +1289,7 @@ Contact
 
 <i class="fas fa-envelope me-2"></i>
 
-support@bticket.cm
+tambobevaden@gmail.com
 
 </p>
 
@@ -1297,7 +1297,7 @@ support@bticket.cm
 
 <i class="fas fa-phone me-2"></i>
 
-+237 XXX XXX XXX
++237 650 147 030
 
 </p>
 
