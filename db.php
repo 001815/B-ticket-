@@ -1,7 +1,7 @@
 <?php
 
 $host = "sql205.infinityfree.com";
-$dbname = "if0_42716445_db_bticket";
+$dbname = "if0_42745469_XXX";
 $username = "if0_42745469";
 $password = "vaden2027";
 
