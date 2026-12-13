@@ -1,3 +1,4 @@
+
 <?php
 
 $host = "sql204.infinityfree.com";
@@ -8,7 +9,7 @@ $password = "vaden2027";
 try {
 
     $conn = new PDO(
-        "mysql:host=$host;dbname=$dbname;charset=utf8mb4",
+        "mysql:host=$host;port=3306;dbname=$dbname;charset=utf8mb4",
         $username,
         $password
     );
@@ -18,7 +19,8 @@ try {
 
 } catch (PDOException $e) {
 
-    die("Database Connection Failed: " . $e->getMessage());
+    error_log($e->getMessage());
+    die("Database Connection Failed. Please try again later.");
 
 }
 
