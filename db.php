@@ -12,10 +12,10 @@ if (!is_file($__cfgFile)) {
 }
 $__cfg = require $__cfgFile;
 
-$host     = $__cfg["host"];
-$dbname   = $__cfg["dbname"];
-$username = $__cfg["username"];
-$password = $__cfg["password"];
+$host     = $__cfg["sql204.infinityfree.com"];
+$dbname   = $__cfg["if0_42745469_bticket_db"];
+$username = $__cfg["if0_42745469"];
+$password = $__cfg["vaden2027"];
 if (!defined("SETUP_KEY")) {
     define("SETUP_KEY", (string)($__cfg["setup_key"] ?? ""));
 }
