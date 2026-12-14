@@ -46,8 +46,12 @@ function json_response($data, int $statusCode = 200) {
  */
 function json_response_then(array $data, callable $after, int $statusCode = 200): void {
     ignore_user_abort(true);
+    @ini_set("zlib.output_compression", "0");
+    if (function_exists("apache_setenv")) { @apache_setenv("no-gzip", "1"); }
     http_response_code($statusCode);
     $body = json_encode($data);
+    header("Content-Type: application/json; charset=utf-8");
+    header("Content-Encoding: identity"); // stop the host compressing it (would break Content-Length)
     header("Content-Length: " . strlen($body));
     header("Connection: close");
     echo $body;

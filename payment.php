@@ -427,6 +427,8 @@ $("#paymentForm").on("submit", function (event) {
             let message = "Could not process the demo booking. Please try again.";
             if (xhr.responseJSON && xhr.responseJSON.message) {
                 message = xhr.responseJSON.message;
+            } else {
+                message += " (code " + xhr.status + ")";
             }
 
             $("#paymentMessage").html(
