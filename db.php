@@ -1,9 +1,9 @@
 <?php
 
-$host = "localhost";
-$dbname = "bticket";
-$username = "jong";
-$password = "vaden12345";
+$host = "sql309.infinityfree.com";
+$dbname = "if0_43695612_bticket";
+$username = "if0_43695612";
+$password = "0VCItD8bUoejZOy";
 
 try {
 
