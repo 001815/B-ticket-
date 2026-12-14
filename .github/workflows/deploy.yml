@@ -8,18 +8,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Credentials are NOT stored in the repository. They live in GitHub
-      # secrets (Settings > Secrets and variables > Actions) and are written
-      # into db.local.php only inside this temporary build, then uploaded.
-      - name: Create db.local.php from secrets
-        env:
-          DB_HOST: ${{ secrets.DB_HOST }}
-          DB_NAME: ${{ secrets.DB_NAME }}
-          DB_USER: ${{ secrets.DB_USER }}
-          DB_PASS: ${{ secrets.DB_PASS }}
-        run: |
-          php -r '$c=["host"=>getenv("DB_HOST"),"dbname"=>getenv("DB_NAME"),"username"=>getenv("DB_USER"),"password"=>getenv("DB_PASS"),"setup_key"=>""]; file_put_contents("db.local.php","<?php\nreturn ".var_export($c,true).";\n");'
-          test -s db.local.php
       - name: Deploy via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -28,7 +16,11 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./
           server-dir: /htdocs/
+          # db.php and db.local.php hold the server's real database settings:
+          # they are excluded so a deploy can never overwrite them.
           exclude: |
+            db.php
+            db.local.php
             **/.git*
             **/.git*/**
             **/.github/**

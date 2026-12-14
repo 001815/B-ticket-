@@ -13,7 +13,7 @@ if (!is_file($__cfgFile)) {
 $__cfg = require $__cfgFile;
 
 $host     = $__cfg["host"];
-$dbname   = $__cfg["database name"];
+$dbname   = $__cfg["dbname"];
 $username = $__cfg["username"];
 $password = $__cfg["password"];
 if (!defined("SETUP_KEY")) {

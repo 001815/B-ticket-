@@ -11,7 +11,7 @@ return [
     'host'     => 'sql204.infinityfree.com',
     'dbname'   => 'if0_42745469_bticket_db',
     'username' => 'if0_42745469',
-    'password' => 'vaden2027',
+    'password' => 'PUT_YOUR_DB_PASSWORD_HERE',
 
     // Required only to run setup-admin.php once. Use a long random string,
     // then REMOVE it (or delete setup-admin.php) after creating the admin.
