@@ -263,7 +263,7 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "passenger") {
         function showLoadError(message) {
             $("#tripRoute, #tripDate").text("-");
             $("#seatMap").html(
-                '<div class="alert alert-warning w-100 text-center">' + esc(message) +
+                '<div class="alert alert-warning text-center" style="grid-column:1/-1;flex:1 1 100%;width:100%">' + esc(message) +
                 '<div class="mt-2"><a class="btn btn-sm btn-primary" href="index.php">Search trips</a></div></div>'
             );
         }
