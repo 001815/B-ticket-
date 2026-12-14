@@ -12,10 +12,11 @@ if (!is_file($__cfgFile)) {
 }
 $__cfg = require $__cfgFile;
 
-$host     = $__cfg["host"];
-$dbname   = $__cfg["dbname"];
-$username = $__cfg["username"];
-$password = $__cfg["password"];
+$host     = $__cfg["host"] ?? "";
+// Accept the old "database name" spelling too, so existing server files keep working.
+$dbname   = $__cfg["dbname"] ?? ($__cfg["database name"] ?? "");
+$username = $__cfg["username"] ?? "";
+$password = $__cfg["password"] ?? "";
 if (!defined("SETUP_KEY")) {
     define("SETUP_KEY", (string)($__cfg["setup_key"] ?? ""));
 }
