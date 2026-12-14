@@ -63,5 +63,5 @@ Keep `uploads/` (with its `.htaccess`) writable.
 
 ## Known limitations / roadmap
 - Real payment gateway (MTN MoMo, Orange Money, card) not integrated.
-- Booking confirmation e-mail helper exists but is not wired in until SMTP credentials are configured.
+- Booking confirmation e-mail is sent after payment when SMTP is configured in `mail-config.local.php` (Gmail on port 587 works on InfinityFree); with no SMTP settings nothing is sent and bookings still work.
 - Seats are numbered `S1..Sn` (no seat-map layout per bus type).

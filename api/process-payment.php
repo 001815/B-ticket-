@@ -211,7 +211,7 @@ try {
 
     $conn->commit();
 
-    json_response([
+    $response = [
         "success" => true,
         "message" => "Demo payment successful. Your booking is confirmed.",
         "booking_id" => $primaryBookingId,
@@ -219,7 +219,39 @@ try {
         "payment_reference" => $demoTransactionRef,
         "payment_method" => $paymentMethod,
         "demo" => true
-    ]);
+    ];
+
+    // Answer the customer first, then email the confirmation (if SMTP is set up).
+    json_response_then($response, function () use ($conn, $userId, $trip, $reference, $normalizedSeats, $totalAmount, $primaryBookingId, $fullName) {
+        $u = $conn->prepare("SELECT email FROM users WHERE id = ?");
+        $u->execute([$userId]);
+        $email = (string) $u->fetchColumn();
+        if ($email === "") return;
+
+        $a = $conn->prepare("SELECT name FROM agencies WHERE id = ?");
+        $a->execute([$trip["agency_id"]]);
+
+        $host = $_SERVER["HTTP_HOST"] ?? "";
+        if (!preg_match('/^[A-Za-z0-9.\-]+(:\d+)?$/', $host)) return;
+        $https = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off")
+              || (($_SERVER["HTTP_X_FORWARDED_PROTO"] ?? "") === "https");
+        $base = dirname(dirname($_SERVER["SCRIPT_NAME"]));
+        $base = ($base === "/" || $base === "\\" || $base === ".") ? "" : $base;
+
+        send_booking_confirmation_email([
+            "to_email"       => $email,
+            "to_name"        => $fullName,
+            "reference"      => $reference,
+            "agency"         => (string) $a->fetchColumn(),
+            "from_city"      => $trip["from_city"],
+            "to_city"        => $trip["to_city"],
+            "travel_date"    => $trip["travel_date"],
+            "departure_time" => substr((string) $trip["departure_time"], 0, 5),
+            "seats"          => implode(", ", $normalizedSeats),
+            "amount"         => $totalAmount,
+            "ticket_url"     => ($https ? "https://" : "http://") . $host . $base . "/confirmation.php?booking=" . (int) $primaryBookingId,
+        ]);
+    });
 
 } catch (PDOException $e) {
     if ($conn->inTransaction()) {

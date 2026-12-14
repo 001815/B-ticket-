@@ -40,6 +40,24 @@ function json_response($data, int $statusCode = 200) {
 }
 
 /**
+ * Send the JSON answer to the browser right away, THEN run slower work
+ * (like sending an email) so the customer never waits for it.
+ */
+function json_response_then(array $data, callable $after, int $statusCode = 200): void {
+    ignore_user_abort(true);
+    http_response_code($statusCode);
+    $body = json_encode($data);
+    header("Content-Length: " . strlen($body));
+    header("Connection: close");
+    echo $body;
+    while (ob_get_level() > 0) { @ob_end_flush(); }
+    flush();
+    if (function_exists("fastcgi_finish_request")) { fastcgi_finish_request(); }
+    try { $after(); } catch (Throwable $e) { error_log("[after-response] " . $e->getMessage()); }
+    exit;
+}
+
+/**
  * Re-check, against the database, that the logged-in account still exists
  * and is not suspended (and that its agency is still active). Without this a
  * suspended user would keep working until their session expired.
@@ -174,6 +192,12 @@ function generate_reference(PDO $conn): string {
 function send_booking_confirmation_email(array $data): bool {
 
     require_once __DIR__ . "/../mail-config.php";
+
+    // Email is optional: with no SMTP settings the booking simply sends nothing.
+    if (SMTP_HOST === "" || SMTP_USER === "" || SMTP_PASS === "") {
+        return false;
+    }
+
     require_once __DIR__ . "/Mailer.php";
 
     $subject = "Your B-Ticket booking is confirmed — {$data['reference']}";

@@ -43,15 +43,25 @@ class Mailer {
 
         try {
 
+            // Header-injection guard: no line breaks in anything that goes into a header.
+            $toEmail = preg_replace('/[\r\n<>]+/', "", $toEmail);
+            $toName  = preg_replace('/[\r\n<>]+/', "", $toName);
+            $subject = preg_replace('/[\r\n]+/', " ", $subject);
+            if (!filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
+                throw new Exception("Invalid recipient address.");
+            }
+
             $transport = $this->secure === "ssl" ? "ssl://" : "tcp://";
             $socket = @stream_socket_client(
                 $transport . $this->host . ":" . $this->port,
-                $errno, $errstr, 15
+                $errno, $errstr, 6
             );
 
             if (!$socket) {
                 throw new Exception("Could not connect to SMTP server: $errstr");
             }
+            // Never let a slow mail server hang the request for long.
+            stream_set_timeout($socket, 8);
 
             $this->expect($socket, "220");
 
@@ -83,9 +93,11 @@ class Mailer {
             $headers[] = "Subject: " . $this->encodeSubject($subject);
             $headers[] = "MIME-Version: 1.0";
             $headers[] = "Content-Type: text/html; charset=UTF-8";
+            $headers[] = "Content-Transfer-Encoding: base64";
             $headers[] = "Date: " . date("r");
 
-            $message = implode("\r\n", $headers) . "\r\n\r\n" . $htmlBody;
+            $message = implode("\r\n", $headers) . "\r\n\r\n"
+                     . chunk_split(base64_encode($htmlBody), 76, "\r\n");
 
             // Dot-stuff any line that starts with a lone "." per SMTP spec
             $message = preg_replace("/\n\./", "\n..", $message);
