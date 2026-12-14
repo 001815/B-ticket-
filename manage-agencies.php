@@ -507,7 +507,7 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
 
                                     <div class="col-md-6 text-center">
 
-                                        <img src="assets/images/default-agency.png" id="logoPreview" width="120"
+                                        <img src="assets/images/default-agency.svg" id="logoPreview" width="120"
                                             class="rounded-circle border">
 
                                     </div>
@@ -860,7 +860,7 @@ src="uploads/${encodeURIComponent(a.logo)}"
 
 class="agency-logo"
 
-onerror="this.src='assets/images/default-agency.png'">
+onerror="this.src='assets/images/default-agency.svg'">
 
 </td>
 

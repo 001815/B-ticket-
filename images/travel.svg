@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-label="Bus on the road">
+  <rect width="480" height="320" rx="24" fill="#eaf2ff"/>
+  <circle cx="390" cy="80" r="34" fill="#fcc419"/>
+  <path d="M0 250c80-40 160-40 240-10s160 30 240-10v90H0z" fill="#cfe1ff"/>
+  <rect x="0" y="238" width="480" height="82" fill="#3b4a63"/>
+  <g stroke="#fff" stroke-width="5" stroke-dasharray="28 22"><line x1="0" y1="282" x2="480" y2="282"/></g>
+  <rect x="86" y="120" width="290" height="112" rx="22" fill="#0d6efd"/>
+  <rect x="86" y="196" width="290" height="14" fill="#0a58ca"/>
+  <g fill="#eaf2ff"><rect x="108" y="140" width="52" height="42" rx="7"/><rect x="170" y="140" width="52" height="42" rx="7"/><rect x="232" y="140" width="52" height="42" rx="7"/></g>
+  <path d="M300 140h52a14 14 0 0 1 14 14v28h-66z" fill="#cfe1ff"/>
+  <circle cx="368" cy="204" r="6" fill="#fcc419"/>
+  <g><circle cx="146" cy="236" r="26" fill="#1f2a3d"/><circle cx="146" cy="236" r="11" fill="#cfd8e6"/>
+     <circle cx="316" cy="236" r="26" fill="#1f2a3d"/><circle cx="316" cy="236" r="11" fill="#cfd8e6"/></g>
+</svg>

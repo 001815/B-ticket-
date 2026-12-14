@@ -114,7 +114,8 @@ body{ background:#f4f7fb; }
         <div class="row align-items-center">
 
             <div class="col-md-3">
-                <img src="<?php echo $t["agency_logo"] ? "uploads/" . htmlspecialchars($t["agency_logo"]) : "assets/images/logo.png"; ?>"
+                <img src="<?php echo $t["agency_logo"] ? "uploads/" . htmlspecialchars($t["agency_logo"]) : "assets/images/default-agency.svg"; ?>"
+                     onerror="this.onerror=null;this.src='assets/images/default-agency.svg';"
                      alt="<?php echo htmlspecialchars($t["agency_name"]); ?>"
                      style="width:60px;height:60px;object-fit:cover;border-radius:10px;">
                 <div class="fw-bold mt-2"><?php echo htmlspecialchars($t["agency_name"]); ?></div>
@@ -162,6 +163,7 @@ body{ background:#f4f7fb; }
 <?php endif; ?>
 
 </div>
+<script src="jquery-3.7.1.min.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

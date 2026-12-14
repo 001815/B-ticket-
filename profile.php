@@ -130,7 +130,7 @@ if (!isset($_SESSION["user_id"])) {
 
                     <div class="col-md-3 text-center">
 
-                        <img src="assets/images/default-user.png" id="profilePhoto" class="profile-avatar">
+                        <img src="assets/images/default-user.svg" id="profilePhoto" class="profile-avatar">
 
                         <br><br>
 

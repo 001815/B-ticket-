@@ -188,7 +188,7 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "agency") {
                                     <div class="d-flex align-items-center mb-3">
 
                                         <img id="logoPreview" class="logo-preview me-3"
-                                            src="assets/images/default-agency.png">
+                                            src="assets/images/default-agency.svg">
 
                                         <div>
 

@@ -920,7 +920,7 @@ Transport agencies created by the Super Admin will appear here.
 
 <div class="card h-100 shadow-sm text-center p-4">
 
-<img src="<?php echo $a["logo"] ? "uploads/" . htmlspecialchars($a["logo"]) : "assets/images/logo.png"; ?>"
+<img src="<?php echo $a["logo"] ? "uploads/" . htmlspecialchars($a["logo"]) : "assets/images/default-agency.svg"; ?>"
      alt="<?php echo htmlspecialchars($a["name"]); ?>"
      class="mx-auto mb-3 rounded"
      style="width:90px;height:90px;object-fit:cover;">
