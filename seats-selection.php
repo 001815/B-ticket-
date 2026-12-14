@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . "/session.php";
 
 if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "passenger") {
     $return = urlencode("seats-selection.php" . (isset($_GET["trip_id"]) ? "?trip_id=" . urlencode($_GET["trip_id"]) : ""));
@@ -235,6 +235,7 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "passenger") {
     </div>
 
     <script src="jquery-3.7.1.min.js"></script>
+    <script src="esc.js"></script>
     <script src="vendor/js/bootstrap.bundle.min.js"></script>
     <script>
 
@@ -247,11 +248,38 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "passenger") {
         // LOAD PAGE
         $(document).ready(function () {
 
+            if (!tripId) {
+                showLoadError("No trip was selected. Please go back and choose a trip.");
+                return;
+            }
+
             loadTrip();
 
             loadSeats();
 
         });
+
+        // Show a clear message instead of leaving the page on "Loading..."
+        function showLoadError(message) {
+            $("#tripRoute, #tripDate").text("-");
+            $("#seatMap").html(
+                '<div class="alert alert-warning text-center" style="grid-column:1/-1;flex:1 1 100%;width:100%">' + esc(message) +
+                '<div class="mt-2"><a class="btn btn-sm btn-primary" href="index.php">Search trips</a></div></div>'
+            );
+        }
+
+        function handleLoadError(xhr) {
+            if (xhr.status === 401) {
+                window.location.href = "login.php?redirect=" +
+                    encodeURIComponent("seats-selection.php?trip_id=" + tripId);
+                return;
+            }
+            let msg = "We could not load this trip.";
+            if (xhr.status === 404) msg = "This trip is no longer available. Please choose another trip.";
+            else if (xhr.status >= 500) msg = "The server had a problem loading this trip. Please try again in a moment.";
+            else if (xhr.status === 0) msg = "No connection. Please check your internet and try again.";
+            showLoadError(msg);
+        }
 
         // LOAD TRIP DETAILS
         function loadTrip() {
@@ -278,7 +306,9 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "passenger") {
 
                     seatPrice = parseInt(trip.fare);
 
-                }
+                },
+
+                error: handleLoadError
 
             });
 
@@ -321,7 +351,9 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "passenger") {
 
                     });
 
-                }
+                },
+
+                error: handleLoadError
 
             });
 

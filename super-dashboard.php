@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . "/session.php";
 
 require_once __DIR__ . "/db.php";
 
@@ -454,6 +454,8 @@ LIMIT 10
         }
     </style>
 
+    <link rel="stylesheet" href="mobile-nav.css">
+    <script src="mobile-nav.js" defer></script>
 </head>
 
 <body>
@@ -994,7 +996,7 @@ while($booking=$recentBookings->fetch(PDO::FETCH_ASSOC)){
                             <tr>
 
                                 <td>
-                                    <?= $booking["reference"] ?>
+                                    <?= htmlspecialchars($booking["reference"]) ?>
                                 </td>
 
                                 <td>
@@ -1016,7 +1018,7 @@ while($booking=$recentBookings->fetch(PDO::FETCH_ASSOC)){
                                 </td>
 
                                 <td>
-                                    <?= $booking["seat_no"] ?>
+                                    <?= htmlspecialchars($booking["seat_no"]) ?>
                                 </td>
 
                                 <td>
@@ -1031,7 +1033,7 @@ while($booking=$recentBookings->fetch(PDO::FETCH_ASSOC)){
 
                                     <span class="badge bg-success">
 
-                                        <?= $booking["status"] ?>
+                                        <?= htmlspecialchars($booking["status"]) ?>
 
                                     </span>
 

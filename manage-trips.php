@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . "/session.php";
 require_once __DIR__ . "/db.php";
 
 if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "agency") {
@@ -48,6 +48,8 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "agency") {
             color:#888;
         }
     </style>
+    <link rel="stylesheet" href="mobile-nav.css">
+    <script src="mobile-nav.js" defer></script>
 </head>
 
 <body>
@@ -337,6 +339,7 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "agency") {
 </div>
 
 <script src="jquery-3.7.1.min.js"></script>
+<script src="esc.js"></script>
 <script src="vendor/js/bootstrap.bundle.min.js"></script>
 
 
@@ -432,11 +435,11 @@ function renderTrips(){
 
         <tr>
 
-            <td>${t.from_city}</td>
+            <td>${esc(t.from_city)}</td>
 
-            <td>${t.to_city}</td>
+            <td>${esc(t.to_city)}</td>
 
-            <td>${t.bus_plate}</td>
+            <td>${esc(t.bus_plate)}</td>
 
             <td>${t.travel_date}</td>
 
@@ -448,7 +451,7 @@ function renderTrips(){
 
             <td>
                 <span class="badge ${badge}">
-                    ${t.status}
+                    ${esc(t.status)}
                 </span>
             </td>
 
@@ -504,8 +507,8 @@ function loadBusesForSelect(){
 
                 let option = `
                     <option value="${bus.id}">
-                        ${bus.plate_number}
-                        (${bus.bus_type}) -
+                        ${esc(bus.plate_number)}
+                        (${esc(bus.bus_type)}) -
                         ${bus.total_seats} Seats
                     </option>
                 `;

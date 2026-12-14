@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . "/session.php";
 
 if (!isset($_SESSION["user_id"])) {
     header("Location: login.php");
@@ -63,6 +63,8 @@ if (!isset($_SESSION["user_id"])) {
         }
     </style>
 
+    <link rel="stylesheet" href="mobile-nav.css">
+    <script src="mobile-nav.js" defer></script>
 </head>
 
 <body>
@@ -128,7 +130,7 @@ if (!isset($_SESSION["user_id"])) {
 
                     <div class="col-md-3 text-center">
 
-                        <img src="assets/images/default-user.png" id="profilePhoto" class="profile-avatar">
+                        <img src="assets/images/default-user.svg" id="profilePhoto" class="profile-avatar">
 
                         <br><br>
 
@@ -382,6 +384,7 @@ if (!isset($_SESSION["user_id"])) {
     </div>
 
     <script src="jquery-3.7.1.min.js"></script>
+<script src="esc.js"></script>
 
     <script src="vendor/js/bootstrap.bundle.min.js"></script>
 
@@ -493,7 +496,7 @@ if (!isset($_SESSION["user_id"])) {
 
                         <div>
 
-                            <strong>${b.from_city} → ${b.to_city}</strong><br>
+                            <strong>${esc(b.from_city)} → ${esc(b.to_city)}</strong><br>
 
                             <small>${b.departure_time}</small>
 
@@ -501,9 +504,9 @@ if (!isset($_SESSION["user_id"])) {
 
                         <div class="text-end">
 
-                            <span class="badge bg-primary">${b.seat}</span><br>
+                            <span class="badge bg-primary">${esc(b.seat)}</span><br>
 
-                            <small>${b.status}</small>
+                            <small>${esc(b.status)}</small>
 
                         </div>
 
@@ -511,7 +514,7 @@ if (!isset($_SESSION["user_id"])) {
 
                     ${b.can_review ? `
                     <div class="text-end mt-2">
-                        <button class="btn btn-sm btn-outline-warning" onclick="openReviewModal(${b.id}, '${b.from_city} → ${b.to_city}')">
+                        <button class="btn btn-sm btn-outline-warning" onclick="openReviewModal(${b.id}, '${esc(b.from_city)} → ${esc(b.to_city)}')">
                             <i class="fa fa-star"></i> Rate this trip
                         </button>
                     </div>

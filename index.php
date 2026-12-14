@@ -1,7 +1,7 @@
 
 
 <?php
-session_start();
+require_once __DIR__ . "/session.php";
 require_once __DIR__ . "/db.php";
 
 // Homepage statistics
@@ -920,7 +920,7 @@ Transport agencies created by the Super Admin will appear here.
 
 <div class="card h-100 shadow-sm text-center p-4">
 
-<img src="<?php echo $a["logo"] ? "uploads/" . htmlspecialchars($a["logo"]) : "assets/images/logo.png"; ?>"
+<img src="<?php echo $a["logo"] ? "uploads/" . htmlspecialchars($a["logo"]) : "assets/images/default-agency.svg"; ?>"
      alt="<?php echo htmlspecialchars($a["name"]); ?>"
      class="mx-auto mb-3 rounded"
      style="width:90px;height:90px;object-fit:cover;">
@@ -1289,7 +1289,7 @@ Contact
 
 <i class="fas fa-envelope me-2"></i>
 
-support@bticket.cm
+tambobevaden@gmail.com
 
 </p>
 
@@ -1297,7 +1297,7 @@ support@bticket.cm
 
 <i class="fas fa-phone me-2"></i>
 
-+237 XXX XXX XXX
++237 650 147 030
 
 </p>
 

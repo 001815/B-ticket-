@@ -426,7 +426,11 @@ function sendCode(){
 }
 
 // VERIFY CODE
+let verifiedCode = "";
+
 function verifyCode(){
+
+    const enteredCode = $("#verificationCode").val().trim();
 
     $.ajax({
 
@@ -440,7 +444,7 @@ function verifyCode(){
 
             phone: phoneNumber,
 
-            code: $("#verificationCode").val()
+            code: enteredCode
 
         },
 
@@ -449,6 +453,8 @@ function verifyCode(){
             alert(res.message);
 
             if(res.success){
+
+                verifiedCode = enteredCode;
 
                 $("#step2").removeClass("active");
                 $("#step3").addClass("active");
@@ -477,9 +483,9 @@ function resetPassword(){
 
     }
 
-    if(pass.length < 6){
+    if(pass.length < 8){
 
-        alert("Password must be at least 6 characters.");
+        alert("Password must be at least 8 characters.");
 
         return;
 
@@ -497,6 +503,8 @@ function resetPassword(){
 
             phone: phoneNumber,
 
+            code: verifiedCode,
+
             password: pass
 
         },
@@ -507,7 +515,7 @@ function resetPassword(){
 
             if(res.success){
 
-                window.location.href="login.html";
+                window.location.href="login.php";
 
             }
 

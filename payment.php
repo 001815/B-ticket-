@@ -1,6 +1,6 @@
 
 <?php
-session_start();
+require_once __DIR__ . "/session.php";
 
 if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "passenger") {
     header("Location: login.php");
@@ -427,6 +427,8 @@ $("#paymentForm").on("submit", function (event) {
             let message = "Could not process the demo booking. Please try again.";
             if (xhr.responseJSON && xhr.responseJSON.message) {
                 message = xhr.responseJSON.message;
+            } else {
+                message += " (code " + xhr.status + ")";
             }
 
             $("#paymentMessage").html(

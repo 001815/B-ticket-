@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . "/session.php";
 require_once __DIR__ . "/db.php";
 
 if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "agency") {
@@ -123,6 +123,8 @@ body.dark-mode .agency-eyebrow,body.dark-mode .agency-welcome .agency-subtitle{c
 
 </style>
 
+    <link rel="stylesheet" href="mobile-nav.css">
+    <script src="mobile-nav.js" defer></script>
 </head>
 
 <body>
@@ -676,6 +678,7 @@ body.dark-mode .agency-eyebrow,body.dark-mode .agency-welcome .agency-subtitle{c
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script src="jquery-3.7.1.min.js"></script>
+<script src="esc.js"></script>
 
 <script src="vendor/js/bootstrap.bundle.min.js"></script>
 
@@ -788,7 +791,7 @@ let html="";
 r.today_trips.forEach(function(t){
 
 html+=`<li class="list-group-item d-flex justify-content-between align-items-center">
-<span>${t.from_city} &rarr; ${t.to_city}</span>
+<span>${esc(t.from_city)} &rarr; ${esc(t.to_city)}</span>
 <span class="badge bg-primary">${t.departure_time}</span>
 </li>`;
 
@@ -808,7 +811,7 @@ let html="";
 
 r.activity.forEach(function(a){
 
-html+=`<li class="list-group-item">${a.message}</li>`;
+html+=`<li class="list-group-item">${esc(a.message)}</li>`;
 
 });
 
@@ -838,12 +841,12 @@ trips.slice(0,5).forEach(function(t){
 let badge=t.status==="Active"?"success":(t.status==="Cancelled"?"danger":"secondary");
 
 html+=`<tr>
-<td>${t.from_city} &rarr; ${t.to_city}</td>
+<td>${esc(t.from_city)} &rarr; ${esc(t.to_city)}</td>
 <td>${t.travel_date}</td>
 <td>${t.departure_time}</td>
-<td>${t.bus_plate}</td>
+<td>${esc(t.bus_plate)}</td>
 <td>${t.booked}/${t.total_seats}</td>
-<td><span class="badge bg-${badge}">${t.status}</span></td>
+<td><span class="badge bg-${badge}">${esc(t.status)}</span></td>
 <td><a href="manage-trips.php" class="btn btn-sm btn-outline-primary"><i class="fa fa-eye"></i></a></td>
 </tr>`;
 
@@ -882,11 +885,11 @@ bookings.slice(0,5).forEach(function(b){
 let badge=b.status==="Confirmed"?"success":(b.status==="Cancelled"?"danger":"warning");
 
 html+=`<tr>
-<td>${b.passenger_name}</td>
-<td>${b.from_city} &rarr; ${b.to_city}</td>
-<td>${b.seat_number}</td>
+<td>${esc(b.passenger_name)}</td>
+<td>${esc(b.from_city)} &rarr; ${esc(b.to_city)}</td>
+<td>${esc(b.seat_number)}</td>
 <td>XAF ${Number(b.amount).toLocaleString()}</td>
-<td><span class="badge bg-${badge}">${b.status}</span></td>
+<td><span class="badge bg-${badge}">${esc(b.status)}</span></td>
 <td><a href="manage-bookings.php" class="btn btn-sm btn-outline-success"><i class="fa fa-eye"></i></a></td>
 </tr>`;
 
