@@ -1,25 +1,16 @@
 <?php
-require_once __DIR__ . "/session.php";
+session_start();
 require_once "db.php";
 
 $message = "";
 $messageType = "";
 
-const MAX_LOGIN_ATTEMPTS = 5;
-const LOCKOUT_MINUTES = 15;
-
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
-    $email = strtolower(trim($_POST["email"] ?? ""));
-    $password = $_POST["password"] ?? "";
+    $email = trim($_POST["email"]);
+    $password = $_POST["password"];
 
-    if (!is_same_origin_request()) {
-
-        http_response_code(403);
-        $message = "Request blocked. Please reload the page and try again.";
-        $messageType = "danger";
-
-    } elseif ($email === "" || $password === "") {
+    if (empty($email) || empty($password)) {
 
         $message = "Please fill in all fields.";
         $messageType = "danger";
@@ -28,86 +19,90 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         $stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
         $stmt->execute([$email]);
-        $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        $genericError = "Incorrect email or password.";
+        if ($stmt->rowCount() == 1) {
 
-        if ($user && !empty($user["locked_until"]) && strtotime($user["locked_until"]) > time()) {
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            $message = "Too many failed attempts. Please try again in a few minutes.";
-            $messageType = "danger";
+            if (password_verify($password, $user["password"])) {
 
-        } elseif (!$user || !password_verify($password, $user["password"])) {
+                if ($user["status"] === "Suspended") {
 
-            // Same message whether the email exists or not (no account enumeration)
-            if ($user) {
-                $fails = (int) $user["failed_logins"] + 1;
-                if ($fails >= MAX_LOGIN_ATTEMPTS) {
-                    $conn->prepare("UPDATE users SET failed_logins = 0, locked_until = DATE_ADD(NOW(), INTERVAL " . LOCKOUT_MINUTES . " MINUTE) WHERE id = ?")
-                         ->execute([$user["id"]]);
+                    $message = "This account has been suspended. Please contact support.";
+                    $messageType = "danger";
+
                 } else {
-                    $conn->prepare("UPDATE users SET failed_logins = ? WHERE id = ?")
-                         ->execute([$fails, $user["id"]]);
+
+                    $_SESSION["user_id"] = $user["id"];
+                    $_SESSION["full_name"] = $user["full_name"];
+                    $_SESSION["email"] = $user["email"];
+                    $_SESSION["phone"] = $user["phone"];
+                    $_SESSION["role"] = $user["role"];
+                    $_SESSION["agency_id"] = $user["agency_id"];
+
+                    $upd = $conn->prepare("UPDATE users SET last_login = NOW() WHERE id = ?");
+                    $upd->execute([$user["id"]]);
+
+                    if (isset($_POST["remember"])) {
+
+                        setcookie(
+                            "remember_email",
+                            $user["email"],
+                            time() + (86400 * 30),
+                            "/"
+                        );
+
+                    } else {
+
+                        if (isset($_COOKIE["remember_email"])) {
+
+                            setcookie(
+                                "remember_email",
+                                "",
+                                time() - 3600,
+                                "/"
+                            );
+
+                        }
+
+                    }
+
+                    if ($user["role"] == "admin") {
+
+                        header("Location: super-dashboard.php");
+                        exit;
+
+                    } elseif ($user["role"] == "agency") {
+
+                        header("Location: agency-admin-dashboard.php");
+                        exit;
+
+                    } else {
+
+                        $redirect = $_GET["redirect"] ?? $_POST["redirect"] ?? "index.php";
+                        // Only allow redirecting to local pages, never external URLs
+                        if (!preg_match('/^[a-zA-Z0-9_\-]+\.php(\?[^\s"\']*)?$/', $redirect)) {
+                            $redirect = "index.php";
+                        }
+
+                        header("Location: " . $redirect);
+                        exit;
+
+                    }
+
                 }
-            }
-            $message = $genericError;
-            $messageType = "danger";
-
-        } elseif ($user["status"] === "Suspended") {
-
-            $message = "This account has been suspended. Please contact support.";
-            $messageType = "danger";
-
-        } else {
-
-            // New session id on login: prevents session fixation
-            session_regenerate_id(true);
-
-            $_SESSION["user_id"] = $user["id"];
-            $_SESSION["full_name"] = $user["full_name"];
-            $_SESSION["email"] = $user["email"];
-            $_SESSION["phone"] = $user["phone"];
-            $_SESSION["role"] = $user["role"];
-            $_SESSION["agency_id"] = $user["agency_id"];
-
-            $conn->prepare("UPDATE users SET last_login = NOW(), failed_logins = 0, locked_until = NULL WHERE id = ?")
-                 ->execute([$user["id"]]);
-
-            $cookieOpts = [
-                "path" => "/",
-                "secure" => !empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off",
-                "httponly" => true,
-                "samesite" => "Lax",
-            ];
-
-            if (isset($_POST["remember"])) {
-                setcookie("remember_email", $user["email"], $cookieOpts + ["expires" => time() + 86400 * 30]);
-            } elseif (isset($_COOKIE["remember_email"])) {
-                setcookie("remember_email", "", $cookieOpts + ["expires" => time() - 3600]);
-            }
-
-            if ($user["role"] == "admin") {
-
-                header("Location: super-dashboard.php");
-                exit;
-
-            } elseif ($user["role"] == "agency") {
-
-                header("Location: agency-admin-dashboard.php");
-                exit;
 
             } else {
 
-                $redirect = $_GET["redirect"] ?? $_POST["redirect"] ?? "index.php";
-                // Only allow redirecting to local pages, never external URLs
-                if (!preg_match('/^[a-zA-Z0-9_\-]+\.php(\?[^\s"\']*)?$/', $redirect)) {
-                    $redirect = "index.php";
-                }
-
-                header("Location: " . $redirect);
-                exit;
+                $message = "Incorrect password.";
+                $messageType = "danger";
 
             }
+
+        } else {
+
+            $message = "No account found with that email.";
+            $messageType = "warning";
 
         }
 

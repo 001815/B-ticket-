@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/session.php";
+session_start();
 require_once "db.php";
 
 $message = "";
@@ -7,43 +7,17 @@ $messageType = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
-    if (!is_same_origin_request()) {
-        http_response_code(403);
-        exit("Cross-site request blocked.");
-    }
-
-    $firstName = trim($_POST["first_name"] ?? "");
-    $lastName = trim($_POST["last_name"] ?? "");
+    $firstName = trim($_POST["first_name"]);
+    $lastName = trim($_POST["last_name"]);
     $fullName = $firstName . " " . $lastName;
 
-    $email = strtolower(trim($_POST["email"] ?? ""));
-    $phone = preg_replace('/[\s-]+/', "", trim($_POST["phone"] ?? ""));
-    $password = $_POST["password"] ?? "";
-    $confirmPassword = $_POST["confirm_password"] ?? "";
+    $email = trim($_POST["email"]);
+    $phone = trim($_POST["phone"]);
+    $password = $_POST["password"];
+    $confirmPassword = $_POST["confirm_password"];
     $role = "passenger";
 
-    if ($firstName === "" || $lastName === "" || mb_strlen($fullName) > 120
-        || preg_match('/[<>]/', $fullName)) {
-
-        $message = "Please enter a valid first and last name.";
-        $messageType = "danger";
-
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) {
-
-        $message = "Please enter a valid email address.";
-        $messageType = "danger";
-
-    } elseif (!preg_match('/^\+?[0-9]{8,15}$/', $phone)) {
-
-        $message = "Please enter a valid phone number (8 to 15 digits).";
-        $messageType = "danger";
-
-    } elseif (strlen($password) < 8) {
-
-        $message = "Password must be at least 8 characters.";
-        $messageType = "danger";
-
-    } elseif ($password != $confirmPassword) {
+    if ($password != $confirmPassword) {
 
         $message = "Passwords do not match.";
         $messageType = "danger";

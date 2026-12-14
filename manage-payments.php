@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/session.php";
+session_start();
 
 require_once __DIR__ . "/db.php";
 
@@ -322,8 +322,6 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
         }
     </style>
 
-    <link rel="stylesheet" href="mobile-nav.css">
-    <script src="mobile-nav.js" defer></script>
 </head>
 
 <body>
@@ -502,7 +500,6 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
     </div>
 
     <script src="jquery-3.7.1.min.js"></script>
-<script src="esc.js"></script>
     <script src="vendor/js/bootstrap.bundle.min.js"></script>
 
     <script>
@@ -533,7 +530,7 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
                 let html = '<option value="">All Agencies</option>';
 
                 agencies.forEach(function (a) {
-                    html += `<option value="${a.id}">${esc(a.name)}</option>`;
+                    html += `<option value="${a.id}">${a.name}</option>`;
                 });
 
                 $("#filterAgency").html(html);
@@ -577,13 +574,13 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
                     let badge = p.payment_status === "Paid" ? "success" : (p.payment_status === "Failed" ? "danger" : "warning");
 
                     html += `<tr>
-                <td>${esc(p.reference)}</td>
-                <td>${esc(p.passenger_name)}</td>
-                <td>${esc(p.agency_name)}</td>
-                <td>${esc(p.from_city)} &rarr; ${esc(p.to_city)}</td>
+                <td>${p.reference}</td>
+                <td>${p.passenger_name}</td>
+                <td>${p.agency_name}</td>
+                <td>${p.from_city} &rarr; ${p.to_city}</td>
                 <td>XAF ${Number(p.amount).toLocaleString()}</td>
-                <td>${esc(p.method)}</td>
-                <td><span class="badge bg-${badge}">${esc(p.payment_status)}</span></td>
+                <td>${p.method}</td>
+                <td><span class="badge bg-${badge}">${p.payment_status}</span></td>
                 <td>${p.paid_at ? p.paid_at : p.created_at}</td>
             </tr>`;
 

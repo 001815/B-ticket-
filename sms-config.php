@@ -26,14 +26,13 @@
 ================================================================
 */
 
-/*
- * Real values now live in sms-config.local.php (git-ignored, never committed).
- * Copy sms-config.local.example.php to sms-config.local.php and fill it in.
- */
-$__file = __DIR__ . "/sms-config.local.php";
-$__cfg  = is_file($__file) ? (require $__file) : [];
-if (!defined("SMS_USERNAME")) define("SMS_USERNAME", $__cfg["SMS_USERNAME"] ?? "");
-if (!defined("SMS_API_KEY")) define("SMS_API_KEY", $__cfg["SMS_API_KEY"] ?? "");
-if (!defined("SMS_SENDER_ID")) define("SMS_SENDER_ID", $__cfg["SMS_SENDER_ID"] ?? "");
-if (!defined("SMS_DEBUG_MODE")) define("SMS_DEBUG_MODE", $__cfg["SMS_DEBUG_MODE"] ?? false);
-unset($__file, $__cfg);
+define("SMS_USERNAME", "sandbox");          // "sandbox" for testing, your app name once live
+define("SMS_API_KEY", "atsk_26735dcf10db01afb1ea8fa5d5135cc835368f1c12e89b9b8534b47645f53ed0232851c7");
+define("SMS_SENDER_ID", "");                // optional short code / sender name approved on your account, leave blank if you don't have one
+
+// While true, if the SMS provider isn't configured yet (or a send fails),
+// the verification code is still returned in the API response so you can
+// test the reset flow without a working SMS setup. Set this to false once
+// SMS is confirmed working — never leave it true in production, since it
+// defeats the purpose of the SMS step entirely.
+define("SMS_DEBUG_MODE", true);

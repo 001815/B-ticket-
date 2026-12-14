@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/session.php";
+session_start();
 require_once __DIR__ . "/db.php";
 
 if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "agency") {
@@ -85,8 +85,6 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "agency") {
             transform: translateX(26px);
         }
     </style>
-    <link rel="stylesheet" href="mobile-nav.css">
-    <script src="mobile-nav.js" defer></script>
 </head>
 
 <body>
@@ -188,7 +186,7 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "agency") {
                                     <div class="d-flex align-items-center mb-3">
 
                                         <img id="logoPreview" class="logo-preview me-3"
-                                            src="assets/images/default-agency.svg">
+                                            src="assets/images/default-agency.png">
 
                                         <div>
 

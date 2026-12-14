@@ -1,14 +1,10 @@
 -- ============================================================
--- B-Ticket Database Schema
+-- TripGo (B-Ticket) Database Schema
 -- Multi-agency intercity bus booking platform
---
--- HOW TO USE
---   * Create an empty database first (XAMPP: phpMyAdmin > New;
---     InfinityFree: MySQL Databases in the control panel), SELECT it,
---     then import this file. The file deliberately does NOT contain
---     CREATE DATABASE / USE so it works on shared hosting too.
---   * Upgrading an existing database? Run migration-2026-12.sql instead.
 -- ============================================================
+
+CREATE DATABASE IF NOT EXISTS bticketsite CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE bticket;
 
 -- ============================================================
 -- USERS  (super admin, agency admins, passengers)
@@ -26,8 +22,6 @@ CREATE TABLE users (
     photo         VARCHAR(255) NULL,
     status        ENUM('Active','Suspended') NOT NULL DEFAULT 'Active',
     last_login    DATETIME NULL,
-    failed_logins TINYINT UNSIGNED NOT NULL DEFAULT 0,   -- login lockout counter
-    locked_until  DATETIME NULL,                         -- login lockout expiry
     created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -116,15 +110,11 @@ CREATE TABLE bookings (
     passenger_phone  VARCHAR(30)  NOT NULL,
     amount           DECIMAL(10,2) NOT NULL,
     status           ENUM('Pending','Confirmed','Cancelled') NOT NULL DEFAULT 'Pending',
-    -- 0 while the booking is live; set to the booking's own id when it is
-    -- cancelled. Part of the unique key below, so a cancelled seat can be
-    -- booked again while two live bookings can never share a seat.
-    cancel_token     INT UNSIGNED NOT NULL DEFAULT 0,
     booking_date     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_bookings_user  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT fk_bookings_agency FOREIGN KEY (agency_id) REFERENCES agencies(id) ON DELETE CASCADE,
     CONSTRAINT fk_bookings_trip  FOREIGN KEY (trip_id) REFERENCES trips(id) ON DELETE CASCADE,
-    UNIQUE KEY uniq_trip_seat_v2 (trip_id, seat_no, cancel_token)
+    UNIQUE KEY uniq_trip_seat (trip_id, seat_no)
 ) ENGINE=InnoDB;
 
 -- ============================================================
@@ -164,7 +154,6 @@ CREATE TABLE password_resets (
     code        VARCHAR(10) NOT NULL,
     expires_at  DATETIME NOT NULL,
     used        TINYINT(1) NOT NULL DEFAULT 0,
-    attempts    TINYINT UNSIGNED NOT NULL DEFAULT 0,   -- wrong-code guesses
     created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -190,8 +179,7 @@ CREATE TABLE reviews (
 -- SEED DATA
 -- No admin account is seeded here with a hardcoded password hash
 -- (that's an easy way to end up with a known/guessable superuser).
--- Instead, set "setup_key" in db.local.php, open
--- setup-admin.php?key=YOUR_KEY once in your browser, and create the
--- first super admin with a password you choose. Then delete
--- setup-admin.php (and clear setup_key).
+-- Instead, run setup-admin.php once in your browser after importing
+-- this file — it creates the first super admin with a password you
+-- choose, then deletes itself.
 -- ============================================================

@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/session.php";
+session_start();
 
 require_once __DIR__ . "/db.php";
 
@@ -322,8 +322,6 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
         }
     </style>
 
-    <link rel="stylesheet" href="mobile-nav.css">
-    <script src="mobile-nav.js" defer></script>
 </head>
 
 <body>
@@ -503,7 +501,6 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
     </div>
 
     <script src="jquery-3.7.1.min.js"></script>
-<script src="esc.js"></script>
     <script src="vendor/js/bootstrap.bundle.min.js"></script>
 
     <script>
@@ -534,7 +531,7 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
                 let html = '<option value="">All Agencies</option>';
 
                 agencies.forEach(function (a) {
-                    html += `<option value="${a.id}">${esc(a.name)}</option>`;
+                    html += `<option value="${a.id}">${a.name}</option>`;
                 });
 
                 $("#filterAgency").html(html);
@@ -577,12 +574,12 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
                     let badge = b.status === "Active" ? "success" : (b.status === "Maintenance" ? "warning" : "secondary");
 
                     html += `<tr>
-                <td>${esc(b.plate_number)}</td>
-                <td>${esc(b.agency_name)}</td>
-                <td>${esc(b.bus_type)}</td>
+                <td>${b.plate_number}</td>
+                <td>${b.agency_name}</td>
+                <td>${b.bus_type}</td>
                 <td>${b.total_seats}</td>
                 <td>${b.total_trips}</td>
-                <td><span class="badge bg-${badge}">${esc(b.status)}</span></td>
+                <td><span class="badge bg-${badge}">${b.status}</span></td>
             </tr>`;
 
                 });

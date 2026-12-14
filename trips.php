@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/session.php";
+session_start();
 require_once __DIR__ . "/db.php";
 
 $from = trim($_GET["from"] ?? "");
@@ -20,8 +20,6 @@ if ($from && $to && $travelDate) {
         JOIN buses ON trips.bus_id = buses.id
         JOIN agencies ON trips.agency_id = agencies.id
         WHERE trips.from_city = ? AND trips.to_city = ? AND trips.travel_date = ? AND trips.status = 'Active'
-          AND buses.status = 'Active' AND agencies.status = 'Active'
-          AND TIMESTAMP(trips.travel_date, trips.departure_time) > NOW()
         ORDER BY trips.departure_time ASC
     ");
     $stmt->execute([$from, $to, $travelDate]);
@@ -114,8 +112,7 @@ body{ background:#f4f7fb; }
         <div class="row align-items-center">
 
             <div class="col-md-3">
-                <img src="<?php echo $t["agency_logo"] ? "uploads/" . htmlspecialchars($t["agency_logo"]) : "assets/images/default-agency.svg"; ?>"
-                     onerror="this.onerror=null;this.src='assets/images/default-agency.svg';"
+                <img src="<?php echo $t["agency_logo"] ? "uploads/" . htmlspecialchars($t["agency_logo"]) : "assets/images/logo.png"; ?>"
                      alt="<?php echo htmlspecialchars($t["agency_name"]); ?>"
                      style="width:60px;height:60px;object-fit:cover;border-radius:10px;">
                 <div class="fw-bold mt-2"><?php echo htmlspecialchars($t["agency_name"]); ?></div>
@@ -163,7 +160,6 @@ body{ background:#f4f7fb; }
 <?php endif; ?>
 
 </div>
-<script src="jquery-3.7.1.min.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

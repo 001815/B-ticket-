@@ -22,17 +22,11 @@
 ================================================================
 */
 
-/*
- * Real values now live in mail-config.local.php (git-ignored, never committed).
- * Copy mail-config.local.example.php to mail-config.local.php and fill it in.
- */
-$__file = __DIR__ . "/mail-config.local.php";
-$__cfg  = is_file($__file) ? (require $__file) : [];
-if (!defined("SMTP_HOST")) define("SMTP_HOST", $__cfg["SMTP_HOST"] ?? "");
-if (!defined("SMTP_PORT")) define("SMTP_PORT", $__cfg["SMTP_PORT"] ?? 587);
-if (!defined("SMTP_SECURE")) define("SMTP_SECURE", $__cfg["SMTP_SECURE"] ?? "");
-if (!defined("SMTP_USER")) define("SMTP_USER", $__cfg["SMTP_USER"] ?? "");
-if (!defined("SMTP_PASS")) define("SMTP_PASS", $__cfg["SMTP_PASS"] ?? "");
-if (!defined("SMTP_FROM_EMAIL")) define("SMTP_FROM_EMAIL", $__cfg["SMTP_FROM_EMAIL"] ?? "");
-if (!defined("SMTP_FROM_NAME")) define("SMTP_FROM_NAME", $__cfg["SMTP_FROM_NAME"] ?? "");
-unset($__file, $__cfg);
+define("SMTP_HOST", "smtp.gmail.com");
+define("SMTP_PORT", 587);
+define("SMTP_SECURE", "tls");      // "tls" for port 587, "ssl" for port 465
+define("SMTP_USER", "your-email@gmail.com");
+define("SMTP_PASS", "your-16-char-app-password");
+
+define("SMTP_FROM_EMAIL", "your-email@gmail.com");
+define("SMTP_FROM_NAME", "B-Ticket");

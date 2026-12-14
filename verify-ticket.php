@@ -1,25 +1,12 @@
 <?php
 require_once __DIR__ . "/db.php";
 
-$ref = strtoupper(trim($_GET["ref"] ?? ""));
-
-// Only accept a real ticket reference (TG-XXXXXX or TG-XXXXXX-S<n>).
-// Anything else (including % or _ wildcards or short prefixes) matches nothing,
-// so this public page can't be used to enumerate other people's bookings.
-$validRef = (bool) preg_match('/^TG-[A-Z0-9]{6}(-S[0-9]{1,3})?$/', $ref);
-
-/** Show "Jean D." instead of the full passenger name on this public page. */
-function mask_name(string $name): string {
-    $parts = preg_split('/\s+/', trim($name));
-    $first = $parts[0] ?? "";
-    $last  = count($parts) > 1 ? mb_substr(end($parts), 0, 1) . "." : "";
-    return trim($first . " " . $last);
-}
+$ref = trim($_GET["ref"] ?? "");
 
 $bookings = [];
 $found = false;
 
-if ($validRef) {
+if ($ref) {
     $stmt = $conn->prepare("
         SELECT
             bookings.reference, bookings.seat_no, bookings.passenger_name, bookings.status, bookings.amount,
@@ -28,10 +15,10 @@ if ($validRef) {
         FROM bookings
         JOIN trips ON bookings.trip_id = trips.id
         JOIN agencies ON bookings.agency_id = agencies.id
-        WHERE bookings.reference = ? OR bookings.reference LIKE ?
+        WHERE bookings.reference LIKE ?
         ORDER BY bookings.seat_no ASC
     ");
-    $stmt->execute([$ref, $ref . "-%"]);
+    $stmt->execute([$ref . "%"]);
     $bookings = $stmt->fetchAll();
     $found = count($bookings) > 0;
 }
@@ -132,7 +119,7 @@ body{
     </div>
 
     <div class="mb-3">
-        <strong>Passenger:</strong> <?php echo htmlspecialchars(mask_name($bookings[0]["passenger_name"])); ?><br>
+        <strong>Passenger:</strong> <?php echo htmlspecialchars($bookings[0]["passenger_name"]); ?><br>
         <strong>Agency:</strong> <?php echo htmlspecialchars($bookings[0]["agency_name"]); ?><br>
         <strong>Route:</strong> <?php echo htmlspecialchars($bookings[0]["from_city"]); ?> &rarr; <?php echo htmlspecialchars($bookings[0]["to_city"]); ?><br>
         <strong>Travel Date:</strong> <?php echo htmlspecialchars($bookings[0]["travel_date"]); ?> at <?php echo htmlspecialchars($bookings[0]["departure_time"]); ?>

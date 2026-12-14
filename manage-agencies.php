@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/session.php";
+session_start();
 
 if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "admin") {
     header("Location: login.php");
@@ -155,8 +155,6 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
         }
     </style>
 
-    <link rel="stylesheet" href="mobile-nav.css">
-    <script src="mobile-nav.js" defer></script>
 </head>
 
 <body>
@@ -507,7 +505,7 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
 
                                     <div class="col-md-6 text-center">
 
-                                        <img src="assets/images/default-agency.svg" id="logoPreview" width="120"
+                                        <img src="assets/images/default-agency.png" id="logoPreview" width="120"
                                             class="rounded-circle border">
 
                                     </div>
@@ -730,7 +728,6 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
     </div>
 
     <script src="jquery-3.7.1.min.js"></script>
-<script src="esc.js"></script>
     <script src="vendor/js/bootstrap.bundle.min.js"></script>
     <script>
 
@@ -856,27 +853,27 @@ No agencies found
 
 <img
 
-src="uploads/${encodeURIComponent(a.logo)}"
+src="uploads/${a.logo}"
 
 class="agency-logo"
 
-onerror="this.src='assets/images/default-agency.svg'">
+onerror="this.src='assets/images/default-agency.png'">
 
 </td>
 
-<td>${esc(a.name)}</td>
+<td>${a.name}</td>
 
-<td>${esc(a.code)}</td>
+<td>${a.code}</td>
 
-<td>${esc(a.admin_email)}</td>
+<td>${a.admin_email}</td>
 
-<td>${esc(a.phone)}</td>
+<td>${a.phone}</td>
 
 <td>
 
 <span class="badge ${a.status == "Active" ? "badge-active" : "badge-suspended"}">
 
-${esc(a.status)}
+${a.status}
 
 </span>
 

@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/session.php";
+session_start();
 
 if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "passenger") {
     header("Location: login.php");
@@ -461,8 +461,7 @@ function loadTicket(){
 
             $("#seatNumbers").text(ticket.seats);
 
-            const methodNames = { mtn: "MTN Mobile Money", orange: "Orange Money", card: "Bank Card" };
-            $("#paymentMethod").text(methodNames[String(ticket.payment_method).toLowerCase()] || ticket.payment_method);
+            $("#paymentMethod").text(ticket.payment_method);
 
             $("#amountPaid").text(
                 "XAF " +

@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/session.php";
+session_start();
 require_once __DIR__ . "/db.php";
 
 if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "agency") {
@@ -126,8 +126,6 @@ body{
 
 </style>
 
-    <link rel="stylesheet" href="mobile-nav.css">
-    <script src="mobile-nav.js" defer></script>
 </head>
 
 <body>
@@ -769,7 +767,6 @@ Update Bus
 
 </div>
 <script src="jquery-3.7.1.min.js"></script>
-<script src="esc.js"></script>
 <script src="vendor/js/bootstrap.bundle.min.js"></script>
 
 <script>
@@ -1018,22 +1015,22 @@ function renderTable(data){
         }
 
         let image=bus.photo
-        ? "uploads/"+encodeURIComponent(bus.photo)
+        ? "uploads/"+bus.photo
         : "images/bus-placeholder.png";
 
         html+=`        <tr>
 
             <td>
-                <img src="${esc(image)}" class="bus-photo">
+                <img src="${image}" class="bus-photo">
             </td>
 
             <td>
-                <strong>${esc(bus.plate_number)}</strong>
+                <strong>${bus.plate_number}</strong>
             </td>
 
             <td>
                 <span class="badge bg-primary">
-                    ${esc(bus.bus_type)}
+                    ${bus.bus_type}
                 </span>
             </td>
 
@@ -1043,7 +1040,7 @@ function renderTable(data){
 
             <td>
                 <span class="badge ${badge}">
-                    ${esc(bus.status)}
+                    ${bus.status}
                 </span>
             </td>
 

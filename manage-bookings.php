@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/session.php";
+session_start();
 require_once __DIR__ . "/db.php";
 
 if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "agency") {
@@ -64,8 +64,6 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "agency") {
 
     </style>
 
-    <link rel="stylesheet" href="mobile-nav.css">
-    <script src="mobile-nav.js" defer></script>
 </head>
 
 <body>
@@ -320,7 +318,6 @@ Logout
 </div>
 
 <script src="jquery-3.7.1.min.js"></script>
-<script src="esc.js"></script>
 <script src="vendor/js/bootstrap.bundle.min.js"></script>
 
 <script>
@@ -404,7 +401,7 @@ function exportBookings(){
     bookings.forEach(b => {
         rows.push([
             b.ticket_no, b.passenger_name, b.phone,
-            `${esc(b.from_city)} to ${esc(b.to_city)}`, b.seat_number,
+            `${b.from_city} to ${b.to_city}`, b.seat_number,
             b.travel_date, b.amount, b.status
         ]);
     });
@@ -447,15 +444,15 @@ function renderBookings(list) {
         $("#bookingsTable").append(`
             <tr>
                 <td>${index + 1}</td>
-                <td>${esc(b.ticket_no)}</td>
-                <td>${esc(b.passenger_name)}</td>
-                <td>${esc(b.from_city)} → ${esc(b.to_city)}</td>
-                <td>${esc(b.seat_number)}</td>
+                <td>${b.ticket_no}</td>
+                <td>${b.passenger_name}</td>
+                <td>${b.from_city} → ${b.to_city}</td>
+                <td>${b.seat_number}</td>
                 <td>${b.travel_date}</td>
                 <td>XAF ${Number(b.amount).toLocaleString()}</td>
                 <td>
                     <span class="badge ${badgeClass}">
-                        ${esc(b.status)}
+                        ${b.status}
                     </span>
                 </td>
                 <td class="table-actions">
@@ -490,22 +487,22 @@ function viewBooking(id){
         <table class="table table-bordered">
             <tr>
                 <th>Ticket No</th>
-                <td>${esc(booking.ticket_no)}</td>
+                <td>${booking.ticket_no}</td>
             </tr>
 
             <tr>
                 <th>Passenger</th>
-                <td>${esc(booking.passenger_name)}</td>
+                <td>${booking.passenger_name}</td>
             </tr>
 
             <tr>
                 <th>Phone</th>
-                <td>${esc(booking.phone)}</td>
+                <td>${booking.phone}</td>
             </tr>
 
             <tr>
                 <th>Route</th>
-                <td>${esc(booking.from_city)} → ${esc(booking.to_city)}</td>
+                <td>${booking.from_city} → ${booking.to_city}</td>
             </tr>
 
             <tr>
@@ -515,7 +512,7 @@ function viewBooking(id){
 
             <tr>
                 <th>Seat</th>
-                <td>${esc(booking.seat_number)}</td>
+                <td>${booking.seat_number}</td>
             </tr>
 
             <tr>
@@ -525,7 +522,7 @@ function viewBooking(id){
 
             <tr>
                 <th>Status</th>
-                <td>${esc(booking.status)}</td>
+                <td>${booking.status}</td>
             </tr>
         </table>
     `);
@@ -581,7 +578,7 @@ function cancelBooking(id){
             loadBookingsFromServer();
 
             addActivity(
-                `Cancelled booking ${esc(booking.ticket_no)}`
+                `Cancelled booking ${booking.ticket_no}`
             );
 
         },
