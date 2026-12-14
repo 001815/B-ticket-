@@ -1,0 +1,97 @@
+/*
+ * Responsive navigation for the admin / agency dashboards.
+ * On screens narrower than 992px the fixed sidebar becomes a slide-in menu
+ * opened by the round menu button (built by mobile-nav.js), and the content
+ * uses the full width. Desktop layout is unchanged.
+ */
+.mn-toggle, .mn-overlay { display: none; }
+
+@media (max-width: 991.98px) {
+
+    .sidebar {
+        width: min(270px, 85vw) !important;
+        z-index: 1050 !important;
+        transform: translateX(-105%);
+        transition: transform .25s ease, box-shadow .25s ease;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    body.mn-open .sidebar {
+        transform: none;
+        box-shadow: 8px 0 30px rgba(0, 0, 0, .35);
+    }
+
+    .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100vw;
+        padding: 70px 14px 24px !important;
+    }
+
+    /* menu button */
+    .mn-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        width: 46px;
+        height: 46px;
+        border: 0;
+        border-radius: 50%;
+        background: #0d6efd;
+        color: #fff;
+        font-size: 20px;
+        z-index: 1040;
+        box-shadow: 0 4px 14px rgba(13, 110, 253, .45);
+    }
+    body.mn-open .mn-toggle { z-index: 1040; visibility: hidden; }
+
+    .mn-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, .5);
+        z-index: 1045;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .25s ease;
+    }
+    body.mn-open .mn-overlay { opacity: 1; pointer-events: auto; }
+    body.mn-open { overflow: hidden; }
+
+    /* top bar: let title and buttons wrap instead of squeezing */
+    .topbar {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px 16px !important;
+    }
+    .topbar > div:first-child { flex: 1 1 100%; min-width: 0; }
+    .topbar h3, .topbar h4 { font-size: 1.2rem; line-height: 1.3; word-break: break-word; }
+    .topbar .btn { white-space: nowrap; }
+
+    /* statistic cards: compact */
+    .stat-card { padding: 14px 16px !important; }
+    .stat-icon { width: 50px !important; height: 50px !important; font-size: 21px !important; margin-right: 14px !important; flex-shrink: 0; }
+    .stat-card h2 { font-size: 1.6rem; margin-bottom: 0; }
+
+    /* cards that hold a table/list: size to content instead of stretching */
+    .stat-card { height: auto !important; }
+    .stat-card:has(.table-responsive) { display: block !important; cursor: default; }
+    .stat-card:has(.table-responsive):hover { transform: none; }
+
+    /* wide tables scroll sideways inside their own box, not the whole page */
+    .main-content .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .main-content table { font-size: .9rem; }
+
+    /* charts and cards never exceed the screen */
+    .main-content canvas { max-width: 100%; }
+    .main-content .card, .main-content .box { max-width: 100%; }
+    .modal-dialog { margin: .75rem; }
+}
+
+@media (max-width: 575.98px) {
+    .main-content { padding: 68px 10px 20px !important; }
+    .stat-card h2 { font-size: 1.4rem; }
+}

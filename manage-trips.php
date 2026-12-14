@@ -48,6 +48,8 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "agency") {
             color:#888;
         }
     </style>
+    <link rel="stylesheet" href="mobile-nav.css">
+    <script src="mobile-nav.js" defer></script>
 </head>
 
 <body>

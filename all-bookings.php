@@ -321,6 +321,8 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
         }
     </style>
 
+    <link rel="stylesheet" href="mobile-nav.css">
+    <script src="mobile-nav.js" defer></script>
 </head>
 
 <body>
