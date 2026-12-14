@@ -1,4 +1,5 @@
 <?php
+// Shared API bootstrap (session, database, helpers).
 /*
 ================================================================
  Shared bootstrap for every file inside /api/
