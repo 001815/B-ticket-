@@ -16,10 +16,12 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./
           server-dir: /htdocs/
-          # db.local.php holds the server's real database settings, so a deploy
-          # must never overwrite it. (Do NOT exclude "db.php" by name: patterns
-          # without a slash can also match api/db.php, which must be deployed.)
+          # db.php (root) is your server's own database settings file and
+          # db.local.php its optional alternative: a deploy must never overwrite
+          # either. api/bootstrap.php is deliberately NOT called db.php, so
+          # this pattern cannot match it.
           exclude: |
+            db.php
             **/db.local.php
             **/.git*
             **/.git*/**

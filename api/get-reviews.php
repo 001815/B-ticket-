@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/bootstrap.php";
 
 $limit = (int) ($_GET["limit"] ?? 6);
 if ($limit < 1 || $limit > 20) $limit = 6;

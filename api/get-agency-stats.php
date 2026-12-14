@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/bootstrap.php";
 $agencyId = require_agency();
 
 $activeBuses = $conn->prepare("SELECT COUNT(*) AS c FROM buses WHERE agency_id = ? AND status = 'Active'");

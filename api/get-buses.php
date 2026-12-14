@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/bootstrap.php";
 $agencyId = require_agency();
 
 $activeOnly = isset($_GET["active"]) && $_GET["active"] == "1";

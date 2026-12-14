@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/bootstrap.php";
 require_role("admin");
 
 $totalRevenue = $conn->query("SELECT COALESCE(SUM(amount),0) AS t FROM payments WHERE status='Paid'")->fetch()["t"];

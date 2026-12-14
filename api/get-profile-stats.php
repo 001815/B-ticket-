@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/bootstrap.php";
 $userId = require_login();
 
 $total = $conn->prepare("SELECT COUNT(*) AS c FROM bookings WHERE user_id = ?");

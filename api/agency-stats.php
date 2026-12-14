@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/bootstrap.php";
 require_role("admin");
 
 $total = $conn->query("SELECT COUNT(*) AS c FROM agencies")->fetch()["c"];

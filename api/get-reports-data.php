@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/bootstrap.php";
 require_role("admin");
 
 // Revenue and bookings for each of the last 12 months (oldest first)

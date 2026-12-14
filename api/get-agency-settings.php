@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/bootstrap.php";
 $agencyId = require_agency();
 
 $stmt = $conn->prepare("SELECT name, email, phone, address, logo FROM agencies WHERE id = ?");

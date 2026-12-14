@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/bootstrap.php";
 $agencyId = require_agency();
 
 $emailBooking = isset($_POST["email_booking"]) && $_POST["email_booking"] == 1 ? 1 : 0;

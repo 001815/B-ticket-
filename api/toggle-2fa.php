@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/bootstrap.php";
 $agencyId = require_agency();
 
 $enabled = isset($_POST["enabled"]) && $_POST["enabled"] == 1 ? 1 : 0;

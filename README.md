@@ -35,7 +35,7 @@ Copy each template and fill it in. The real `*.local.php` files are git-ignored.
 
 | Template | Copy to | Purpose |
 |----------|---------|---------|
-| `db.local.example.php` | `db.local.php` | Database host, name, user, password, setup key |
+| `db.local.example.php` | `db.local.php` (or put the same settings straight into your server's own `db.php`) | Database host, name, user, password, setup key |
 | `mail-config.local.example.php` | `mail-config.local.php` | SMTP for booking emails (optional) |
 | `sms-config.local.example.php` | `sms-config.local.php` | Africa's Talking SMS for password reset |
 

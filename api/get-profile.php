@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/bootstrap.php";
 $userId = require_login();
 
 $stmt = $conn->prepare("SELECT full_name, phone, email, gender, address, photo FROM users WHERE id = ?");
