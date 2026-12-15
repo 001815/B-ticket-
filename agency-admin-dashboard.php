@@ -926,7 +926,7 @@ window.location.href="logout.php";
 
 </script>
 
-<script src="errors.js"></script>
+<script src="errors.js?v=3"></script>
 </body>
 
 </html>

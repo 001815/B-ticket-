@@ -532,7 +532,7 @@ LIMIT 10
 
                     </button>
 
-                    <a href="manage-agencies.php" class="btn btn-primary">
+                    <a href="manage-agencies.php?new=1" class="btn btn-primary">
 
                         <i class="fa fa-plus"></i>
 

@@ -439,6 +439,6 @@ $("#paymentForm").on("submit", function (event) {
     });
 });
 </script>
-<script src="errors.js"></script>
+<script src="errors.js?v=3"></script>
 </body>
 </html>

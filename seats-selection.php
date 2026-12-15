@@ -436,7 +436,7 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "passenger") {
 
     </script>
 
-<script src="errors.js"></script>
+<script src="errors.js?v=3"></script>
 </body>
 
 </html>

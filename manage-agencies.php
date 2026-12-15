@@ -756,6 +756,14 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
 
         /* ================= LOAD ================= */
 
+        // Arriving from the dashboard's "New Agency" button: open the form straight away.
+        $(function () {
+            if (new URLSearchParams(location.search).get("new") === "1") {
+                new bootstrap.Modal(document.getElementById("addAgencyModal")).show();
+                history.replaceState(null, "", "manage-agencies.php");
+            }
+        });
+
         function loadDashboard() {
 
             loadStats();
@@ -1156,7 +1164,7 @@ ${i}
 
     </script>
 
-<script src="errors.js"></script>
+<script src="errors.js?v=3"></script>
 </body>
 
 </html>

@@ -771,7 +771,7 @@ if (!isset($_SESSION["user_id"])) {
 
     </script>
 
-<script src="errors.js"></script>
+<script src="errors.js?v=3"></script>
 </body>
 
 </html>
