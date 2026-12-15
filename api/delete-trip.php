@@ -17,3 +17,5 @@ if ($check->fetch()["c"] > 0) {
 $conn->prepare("DELETE FROM trips WHERE id = ? AND agency_id = ?")->execute([$id, $agencyId]);
 
 json_response(["message" => "Trip deleted successfully."]);
+
+// (re-upload marker)
