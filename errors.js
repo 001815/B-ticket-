@@ -28,6 +28,11 @@
             if (settings && typeof settings.error === "function") return;   // page handles it itself
             if (xhr.statusText === "abort") return;
             var data = xhr.responseJSON || {};
+            if (xhr.status === 200 && !xhr.responseJSON) {   // server answered, but not with data we can read
+                var said = String(xhr.responseText || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+                banner("The server sent an unreadable reply" + (said ? ": " + said : " (empty)") + " [" + String(settings.url || "").split("?")[0].split("/").pop() + "]");
+                return;
+            }
             if (xhr.status === 401) {
                 banner("Your session has expired. Please log in again.");
                 setTimeout(function () { location.href = "login.php"; }, 1800);
