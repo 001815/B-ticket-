@@ -323,6 +323,10 @@ class="form-select">
 <option value="">All Types</option>
 <option value="VIP">VIP</option>
 <option value="Standard">Standard</option>
+<option value="Luxury">Luxury</option>
+<option value="Midi Bus">Midi Bus</option>
+<option value="Coaster">Coaster</option>
+<option value="Minibus">Minibus</option>
 
 </select>
 
@@ -453,6 +457,30 @@ Standard
 <option value="VIP">
 
 VIP
+
+</option>
+
+<option value="Luxury">
+
+Luxury
+
+</option>
+
+<option value="Midi Bus">
+
+Midi Bus
+
+</option>
+
+<option value="Coaster">
+
+Coaster
+
+</option>
+
+<option value="Minibus">
+
+Minibus
 
 </option>
 
@@ -643,6 +671,10 @@ required>
 
 <option value="Standard">Standard</option>
 <option value="VIP">VIP</option>
+<option value="Luxury">Luxury</option>
+<option value="Midi Bus">Midi Bus</option>
+<option value="Coaster">Coaster</option>
+<option value="Minibus">Minibus</option>
 
 </select>
 
