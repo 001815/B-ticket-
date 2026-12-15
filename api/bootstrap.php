@@ -13,6 +13,22 @@
 @ini_set("display_errors", "0");
 @ini_set("log_errors", "1");
 
+// If a script crashes (fatal error), answer with a JSON error instead of an empty page.
+// Admins also get the reason, so problems on the live server can be diagnosed from the screen.
+register_shutdown_function(function () {
+    $e = error_get_last();
+    if (!$e || !in_array($e["type"], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true)) return;
+    error_log("[B-Ticket fatal] " . $e["message"] . " in " . $e["file"] . ":" . $e["line"]);
+    while (ob_get_level() > 0) { @ob_end_clean(); }
+    if (!headers_sent()) {
+        http_response_code(500);
+        header("Content-Type: application/json; charset=utf-8");
+    }
+    $detail = (($_SESSION["role"] ?? "") === "admin")
+        ? ": " . basename($e["file"]) . " line " . $e["line"] . " - " . substr($e["message"], 0, 200) : "";
+    echo json_encode(["error" => "Server error" . $detail]);
+});
+
 // Buffer everything so a stray blank line in any file can never corrupt the JSON answer.
 if (ob_get_level() === 0) { ob_start(); }
 
