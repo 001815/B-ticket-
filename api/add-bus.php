@@ -37,7 +37,8 @@ $stmt = $conn->prepare("
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 ");
 $stmt->execute([$agencyId, $plate, $busType, $seats, $description, $photoName, $maintenanceDate, $status]);
+$newId = (int) $conn->lastInsertId();
 
 log_activity($conn, $agencyId, require_login(), "Bus \"$plate\" was added to the fleet.");
 
-json_response(["message" => "Bus added successfully.", "id" => (int) $conn->lastInsertId()]);
+json_response(["message" => "Bus added successfully.", "id" => $newId]);

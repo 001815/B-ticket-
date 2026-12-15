@@ -26,7 +26,8 @@ $stmt = $conn->prepare("
     VALUES (?, ?, ?, ?, 'agency', ?, ?)
 ");
 $stmt->execute([$name, $email, $phone, $hashed, $agencyId, $status]);
+$newId = (int) $conn->lastInsertId();
 
 log_activity($conn, $agencyId, require_login(), "Agency admin \"$name\" was created.");
 
-json_response(["message" => "Administrator created successfully.", "id" => (int) $conn->lastInsertId()]);
+json_response(["message" => "Administrator created successfully.", "id" => $newId]);

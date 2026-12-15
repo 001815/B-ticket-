@@ -1019,7 +1019,7 @@ function renderTable(data){
 
         let image=bus.photo
         ? "uploads/"+encodeURIComponent(bus.photo)
-        : "images/bus-placeholder.png";
+        : "assets/images/default-bus.svg";
 
         html+=`        <tr>
 
@@ -1231,6 +1231,7 @@ function logout(){
 
 </script>
 
+<script src="errors.js"></script>
 </body>
 
 </html>

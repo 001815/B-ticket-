@@ -79,7 +79,8 @@ body{
 }
 
 .story-section{
-    padding:90px 0 60px;
+    padding-top:90px;
+    padding-bottom:60px;
 }
 
 .story-section h2{

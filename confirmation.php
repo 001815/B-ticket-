@@ -525,6 +525,7 @@ function downloadTicket(){
 
 </script>
 
+<script src="errors.js"></script>
 </body>
 
 </html>

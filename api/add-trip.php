@@ -26,7 +26,8 @@ $stmt = $conn->prepare("
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Active')
 ");
 $stmt->execute([$agencyId, $busId, $fromCity, $toCity, $travelDate, $departureTime, $fare, $remarks]);
+$newId = (int) $conn->lastInsertId();
 
 log_activity($conn, $agencyId, require_login(), "New trip added: $fromCity to $toCity on $travelDate.");
 
-json_response(["message" => "Trip added successfully.", "id" => (int) $conn->lastInsertId()]);
+json_response(["message" => "Trip added successfully.", "id" => $newId]);

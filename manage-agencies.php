@@ -856,7 +856,7 @@ No agencies found
 
 <img
 
-src="uploads/${encodeURIComponent(a.logo)}"
+src="${a.logo ? "uploads/" + encodeURIComponent(a.logo) : "assets/images/default-agency.svg"}"
 
 class="agency-logo"
 
@@ -1156,6 +1156,7 @@ ${i}
 
     </script>
 
+<script src="errors.js"></script>
 </body>
 
 </html>

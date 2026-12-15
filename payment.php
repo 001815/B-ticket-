@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . "/session.php";
 
@@ -440,5 +439,6 @@ $("#paymentForm").on("submit", function (event) {
     });
 });
 </script>
+<script src="errors.js"></script>
 </body>
 </html>

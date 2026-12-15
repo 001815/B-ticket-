@@ -589,6 +589,7 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
 
     </script>
 
+<script src="errors.js"></script>
 </body>
 
 </html>

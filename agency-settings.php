@@ -678,6 +678,7 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "agency") {
         }
     </script>
 
+<script src="errors.js"></script>
 </body>
 
 </html>

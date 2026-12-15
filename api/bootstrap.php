@@ -9,6 +9,9 @@
 ================================================================
 */
 
+// Buffer everything so a stray blank line in any file can never corrupt the JSON answer.
+if (ob_get_level() === 0) { ob_start(); }
+
 require_once __DIR__ . "/../session.php";
 require_once __DIR__ . "/../db.php";
 
@@ -35,7 +38,9 @@ unset($__k, $__v);
  * Send a JSON response and stop execution.
  */
 function json_response($data, int $statusCode = 200) {
+    while (ob_get_level() > 0) { @ob_end_clean(); }
     http_response_code($statusCode);
+    header("Content-Type: application/json; charset=utf-8");
     echo json_encode($data);
     exit;
 }
@@ -48,6 +53,7 @@ function json_response_then(array $data, callable $after, int $statusCode = 200)
     ignore_user_abort(true);
     @ini_set("zlib.output_compression", "0");
     if (function_exists("apache_setenv")) { @apache_setenv("no-gzip", "1"); }
+    while (ob_get_level() > 0) { @ob_end_clean(); } // drop any stray output so Content-Length is exact
     http_response_code($statusCode);
     $body = json_encode($data);
     header("Content-Type: application/json; charset=utf-8");
@@ -87,6 +93,9 @@ function assert_account_active(): void {
     $_SESSION["role"] = $u["role"];
     $_SESSION["agency_id"] = $u["agency_id"];
 
+    if ($u["role"] === "agency" && empty($u["agency_id"])) {
+        json_response(["error" => "Your account is not linked to an agency."], 403);
+    }
     if ($u["role"] === "agency" && !empty($u["agency_id"])) {
         $a = $conn->prepare("SELECT status FROM agencies WHERE id = ?");
         $a->execute([(int) $u["agency_id"]]);

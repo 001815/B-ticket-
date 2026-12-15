@@ -737,5 +737,6 @@ function logout(){
 
 </script>
 
+<script src="errors.js"></script>
 </body>
 </html>
