@@ -212,9 +212,34 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "agency") {
 
                     <textarea
                         name="remarks"
-                        class="form-control"
-                        rows="3"
+                        class="form-control mb-3"
+                        rows="2"
                         placeholder="Remarks (Optional)"></textarea>
+
+                    <div class="border rounded-3 p-3 bg-light">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="repeatTrip">
+                            <label class="form-check-label fw-semibold" for="repeatTrip">
+                                <i class="fa fa-repeat text-primary"></i> Repeat this trip on several days
+                            </label>
+                        </div>
+
+                        <div id="repeatPanel" style="display:none" class="mt-3">
+                            <div class="small text-muted mb-2">Repeat on</div>
+                            <div class="d-flex flex-wrap gap-1 mb-2" id="weekdayChips">
+                                <input type="checkbox" class="btn-check" id="wd1" name="weekdays[]" value="1" checked><label class="btn btn-outline-primary btn-sm" for="wd1">Mon</label>
+                                <input type="checkbox" class="btn-check" id="wd2" name="weekdays[]" value="2" checked><label class="btn btn-outline-primary btn-sm" for="wd2">Tue</label>
+                                <input type="checkbox" class="btn-check" id="wd3" name="weekdays[]" value="3" checked><label class="btn btn-outline-primary btn-sm" for="wd3">Wed</label>
+                                <input type="checkbox" class="btn-check" id="wd4" name="weekdays[]" value="4" checked><label class="btn btn-outline-primary btn-sm" for="wd4">Thu</label>
+                                <input type="checkbox" class="btn-check" id="wd5" name="weekdays[]" value="5" checked><label class="btn btn-outline-primary btn-sm" for="wd5">Fri</label>
+                                <input type="checkbox" class="btn-check" id="wd6" name="weekdays[]" value="6" checked><label class="btn btn-outline-primary btn-sm" for="wd6">Sat</label>
+                                <input type="checkbox" class="btn-check" id="wd7" name="weekdays[]" value="7" checked><label class="btn btn-outline-primary btn-sm" for="wd7">Sun</label>
+                            </div>
+                            <label class="small text-muted mb-1" for="repeatUntil">Until (last day, up to 90 days from the first day)</label>
+                            <input type="date" name="repeat_until" id="repeatUntil" class="form-control">
+                            <div class="small text-muted mt-2" id="repeatSummary"></div>
+                        </div>
+                    </div>
 
                 </div>
 
@@ -227,7 +252,7 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "agency") {
                     </button>
 
                     <button type="submit"
-                            class="btn btn-primary">
+                            class="btn btn-primary" id="saveTripBtn">
                         <i class="fa fa-save"></i>
                         Save Trip
                     </button>
@@ -554,13 +579,39 @@ function openEditTrip(id){
 
 // ADD TRIP
 
+// Repeat panel: show/hide, default "until" date, live summary
+function updateRepeatSummary(){
+    if(!$("#repeatTrip").is(":checked")) return;
+    let a = $('#addTripForm [name="travel_date"]').val(), b = $("#repeatUntil").val();
+    let days = $('#weekdayChips input:checked').length;
+    if(!a || !b || b < a){ $("#repeatSummary").text(""); return; }
+    let n = 0, d = new Date(a + "T00:00:00"), end = new Date(b + "T00:00:00");
+    let on = $('#weekdayChips input:checked').map(function(){ return parseInt(this.value,10); }).get();
+    while(d <= end){ let w = d.getDay() === 0 ? 7 : d.getDay(); if(on.indexOf(w) >= 0) n++; d.setDate(d.getDate()+1); }
+    $("#repeatSummary").text(days ? ("This will create about " + n + " trip" + (n === 1 ? "" : "s") + ".") : "Choose at least one day.");
+}
+$("#repeatTrip").on("change", function(){
+    $("#repeatPanel").toggle(this.checked);
+    $("#saveTripBtn").html(this.checked ? '<i class="fa fa-calendar-plus"></i> Schedule Trips' : '<i class="fa fa-save"></i> Save Trip');
+    if(this.checked && !$("#repeatUntil").val()){
+        let a = $('#addTripForm [name="travel_date"]').val();
+        let d = a ? new Date(a + "T00:00:00") : new Date();
+        d.setDate(d.getDate() + 29);
+        $("#repeatUntil").val(d.toISOString().slice(0,10));
+    }
+    updateRepeatSummary();
+});
+$("#repeatUntil, #weekdayChips input, #addTripForm [name='travel_date']").on("change", updateRepeatSummary);
+
 $("#addTripForm").submit(function(e){
 
     e.preventDefault();
 
+    let repeating = $("#repeatTrip").is(":checked");
+
     $.ajax({
 
-        url: API_URL + "add-trip.php",
+        url: API_URL + (repeating ? "add-trips-repeat.php" : "add-trip.php"),
         method: "POST",
         data: $(this).serialize(),
 
@@ -571,6 +622,8 @@ $("#addTripForm").submit(function(e){
             $("#addTripModal").modal("hide");
 
             $("#addTripForm")[0].reset();
+            $("#repeatPanel").hide();
+            $("#saveTripBtn").html('<i class="fa fa-save"></i> Save Trip');
 
             loadTripsFromServer();
 
@@ -583,9 +636,9 @@ $("#addTripForm").submit(function(e){
 
         },
 
-        error:function(){
+        error:function(xhr){
 
-            alert("Unable to add trip.");
+            alert((xhr.responseJSON && xhr.responseJSON.error) || "Unable to add trip.");
 
         }
 
