@@ -164,6 +164,10 @@ Manage Trips
 
 </a>
 
+<a href="boarding.php">
+    <i class="fa fa-clipboard-check"></i> Boarding
+</a>
+
 <a href="manage-bookings.php">
 
 <i class="fa fa-ticket"></i>

@@ -120,6 +120,8 @@ CREATE TABLE bookings (
     -- cancelled. Part of the unique key below, so a cancelled seat can be
     -- booked again while two live bookings can never share a seat.
     cancel_token     INT UNSIGNED NOT NULL DEFAULT 0,
+    -- set when the agency marks the passenger as boarded (boarding check)
+    boarded_at       DATETIME NULL,
     booking_date     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_bookings_user  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT fk_bookings_agency FOREIGN KEY (agency_id) REFERENCES agencies(id) ON DELETE CASCADE,

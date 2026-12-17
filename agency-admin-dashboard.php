@@ -154,6 +154,10 @@ body.dark-mode .agency-eyebrow,body.dark-mode .agency-welcome .agency-subtitle{c
             <i class="fa fa-route"></i> Manage Trips
         </a>
 
+        <a href="boarding.php">
+            <i class="fa fa-clipboard-check"></i> Boarding
+        </a>
+
         <a href="manage-bookings.php">
             <i class="fa fa-ticket"></i> Bookings
         </a>

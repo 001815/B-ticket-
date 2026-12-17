@@ -73,6 +73,10 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "agency") {
             Manage Trips
         </a>
 
+        <a href="boarding.php">
+            <i class="fa fa-clipboard-check"></i> Boarding
+        </a>
+
         <a href="manage-buses.php">
             <i class="fa fa-bus"></i>
             Manage Buses
