@@ -493,6 +493,10 @@ LIMIT 10
                 <i class="fa fa-chart-line"></i> Reports
             </a>
 
+            <a href="admin-health.php">
+                <i class="fa fa-heart-pulse"></i> System Health
+            </a>
+
             <a href="logout.php">
                 <i class="fa fa-right-from-bracket"></i> Logout
             </a>

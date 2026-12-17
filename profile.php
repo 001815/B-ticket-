@@ -264,7 +264,7 @@ if (!isset($_SESSION["user_id"])) {
 
                     </h5>
 
-                    <a href="profile.php" class="btn btn-sm btn-outline-primary">
+                    <a href="my-tickets.php" class="btn btn-sm btn-outline-primary">
 
                         View All
 
@@ -523,6 +523,14 @@ if (!isset($_SESSION["user_id"])) {
                         <small class="text-muted"><i class="fa fa-check-circle text-success"></i> Reviewed</small>
                     </div>
                     ` : "")}
+
+                    ${b.status !== "Cancelled" ? `
+                    <div class="text-end mt-2">
+                        <a class="btn btn-sm btn-outline-primary" href="confirmation.php?booking=${b.id}">
+                            <i class="fa fa-qrcode"></i> View ticket
+                        </a>
+                    </div>
+                    ` : ""}
 
                     ${(b.status === "Confirmed" && b.travel_date >= todayStr) ? `
                     <div class="text-end mt-2">
