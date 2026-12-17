@@ -314,6 +314,18 @@ margin-bottom:20px;
 
 }
 
+
+/* ---- Agencies: one horizontal row you can swipe / scroll sideways ---- */
+.agency-strip-wrap{position:relative}
+.agency-strip{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;padding:6px 4px 18px;scrollbar-width:thin}
+.agency-strip::-webkit-scrollbar{height:8px}
+.agency-strip::-webkit-scrollbar-thumb{background:#c5d3ea;border-radius:8px}
+.agency-slide{flex:0 0 min(78vw,270px);scroll-snap-align:start}
+.agency-slide .card{border:0;border-radius:18px;transition:transform .2s,box-shadow .2s}
+.agency-slide .card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(13,110,253,.18)!important}
+.agency-arrow{position:absolute;top:calc(50% - 22px);z-index:3;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#0d47a1;box-shadow:0 4px 14px rgba(0,0,0,.2);display:none}
+.agency-arrow.left{left:-14px}.agency-arrow.right{right:-14px}
+@media (min-width:768px){.agency-arrow{display:block}.agency-slide{flex-basis:270px}}
 </style>
 
 </head>
@@ -886,9 +898,9 @@ Choose from trusted transport companies across Cameroon.
 
 </div>
 
-<div class="row g-4" id="agencyContainer">
-
 <?php if (count($agencies) === 0): ?>
+
+<div class="row g-4" id="agencyContainer">
 
 <div class="col-12">
 
@@ -910,11 +922,19 @@ Transport agencies created by the Super Admin will appear here.
 
 </div>
 
+</div>
+
 <?php else: ?>
+
+<div class="agency-strip-wrap">
+
+<button type="button" class="agency-arrow left" id="agencyPrev" aria-label="Previous agencies"><i class="fas fa-chevron-left"></i></button>
+
+<div class="agency-strip" id="agencyContainer" tabindex="0" aria-label="Transport agencies, scroll sideways">
 
 <?php foreach ($agencies as $a): ?>
 
-<div class="col-md-4">
+<div class="agency-slide">
 
 <div class="card h-100 shadow-sm text-center p-4">
 
@@ -935,9 +955,15 @@ Transport agencies created by the Super Admin will appear here.
 
 <?php endforeach; ?>
 
-<?php endif; ?>
+</div>
+
+<button type="button" class="agency-arrow right" id="agencyNext" aria-label="Next agencies"><i class="fas fa-chevron-right"></i></button>
 
 </div>
+
+<div class="text-center text-muted small mt-2 d-md-none"><i class="fas fa-arrows-left-right"></i> Swipe to see more agencies</div>
+
+<?php endif; ?>
 
 </div>
 
@@ -1422,6 +1448,21 @@ alert("Newsletter integration will be activated after backend setup.");
 
 </script>
 
+<script>
+(function () {
+    var strip = document.getElementById("agencyContainer"),
+        prev = document.getElementById("agencyPrev"), next = document.getElementById("agencyNext");
+    if (!strip || !prev || !next || !strip.classList.contains("agency-strip")) return;
+    function step() { return Math.max(240, strip.clientWidth * 0.8); }
+    prev.addEventListener("click", function () { strip.scrollBy({ left: -step(), behavior: "smooth" }); });
+    next.addEventListener("click", function () { strip.scrollBy({ left: step(), behavior: "smooth" }); });
+    function edges() {
+        prev.style.opacity = strip.scrollLeft < 8 ? ".35" : "1";
+        next.style.opacity = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 8 ? ".35" : "1";
+    }
+    strip.addEventListener("scroll", edges, { passive: true }); window.addEventListener("resize", edges); edges();
+})();
+</script>
 </body>
 
 </html>
