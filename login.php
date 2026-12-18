@@ -134,6 +134,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
 
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a2c66">
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 </head>
 
 <body class="register-bg d-flex align-items-center justify-content-center" style="min-height:100vh;">
@@ -350,6 +354,7 @@ setTimeout(function(){
 
 </script>
 
+<script src="pwa.js"></script>
 </body>
 
 </html>

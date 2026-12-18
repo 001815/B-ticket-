@@ -67,6 +67,10 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "passenger") {
             margin-right: 10px;
         }
     </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a2c66">
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 </head>
 <body>
 <div class="container py-5">
@@ -440,5 +444,6 @@ $("#paymentForm").on("submit", function (event) {
 });
 </script>
 <script src="errors.js?v=3"></script>
+<script src="pwa.js"></script>
 </body>
 </html>

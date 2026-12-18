@@ -65,6 +65,10 @@ if (!isset($_SESSION["user_id"])) {
 
     <link rel="stylesheet" href="mobile-nav.css">
     <script src="mobile-nav.js" defer></script>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a2c66">
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 </head>
 
 <body>
@@ -780,6 +784,7 @@ if (!isset($_SESSION["user_id"])) {
     </script>
 
 <script src="errors.js?v=3"></script>
+<script src="pwa.js"></script>
 </body>
 
 </html>

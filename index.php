@@ -328,6 +328,10 @@ margin-bottom:20px;
 @media (min-width:768px){.agency-arrow{display:block}.agency-slide{flex-basis:270px}}
 </style>
 
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a2c66">
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 </head>
 
 <body>
@@ -1463,6 +1467,7 @@ alert("Newsletter integration will be activated after backend setup.");
     strip.addEventListener("scroll", edges, { passive: true }); window.addEventListener("resize", edges); edges();
 })();
 </script>
+<script src="pwa.js"></script>
 </body>
 
 </html>

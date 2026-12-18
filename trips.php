@@ -65,6 +65,12 @@ body{ background:#f4f7fb; }
     color:#0d6efd;
 }
 
+.filter-bar{background:#fff;border-radius:16px;box-shadow:0 4px 15px rgba(0,0,0,.08);padding:14px 16px;margin-bottom:18px}
+.filter-bar .chip{border:1px solid #cfd8e6;background:#fff;color:#0a2c66;border-radius:999px;padding:5px 14px;font-size:14px;cursor:pointer}
+.filter-bar .chip.active{background:#0d6efd;border-color:#0d6efd;color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.chips .chip{white-space:nowrap;flex:0 0 auto}
+.trip-card.is-full{opacity:.7}
 .search-summary{
     background:#0a2c66;
     color:#fff;
@@ -73,6 +79,10 @@ body{ background:#f4f7fb; }
 
 </style>
 
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a2c66">
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 </head>
 <body>
 
@@ -106,11 +116,64 @@ body{ background:#f4f7fb; }
 
 <?php else: ?>
 
+    <?php
+        $busTypes = array_values(array_unique(array_map(fn($t) => (string) $t["bus_type"], $trips)));
+        sort($busTypes);
+        $agencyNames = array_values(array_unique(array_map(fn($t) => (string) $t["agency_name"], $trips)));
+        sort($agencyNames);
+    ?>
+    <?php if (count($trips) > 1): ?>
+    <div class="filter-bar" id="filterBar">
+        <div class="row g-2 align-items-center">
+            <div class="col-12 col-md-4">
+                <select id="sortBy" class="form-select form-select-sm" aria-label="Sort trips">
+                    <option value="time">Sort: Earliest departure</option>
+                    <option value="price">Sort: Lowest price</option>
+                    <option value="seats">Sort: Most seats left</option>
+                </select>
+            </div>
+            <?php if (count($agencyNames) > 1): ?>
+            <div class="col-12 col-md-4">
+                <select id="filterAgency" class="form-select form-select-sm" aria-label="Filter by agency">
+                    <option value="">All agencies</option>
+                    <?php foreach ($agencyNames as $n): ?>
+                        <option value="<?php echo htmlspecialchars($n); ?>"><?php echo htmlspecialchars($n); ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <?php endif; ?>
+            <div class="col-12 col-md-4">
+                <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" id="hideFull">
+                    <label class="form-check-label small" for="hideFull">Hide fully booked</label>
+                </div>
+            </div>
+            <?php if (count($busTypes) > 1): ?>
+            <div class="col-12">
+                <div class="chips" id="typeChips">
+                    <button type="button" class="chip active" data-type="">All bus types</button>
+                    <?php foreach ($busTypes as $bt): ?>
+                        <button type="button" class="chip" data-type="<?php echo htmlspecialchars($bt); ?>"><?php echo htmlspecialchars($bt); ?></button>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <?php endif; ?>
+        </div>
+        <div class="small text-muted mt-2" id="filterCount"></div>
+    </div>
+    <?php endif; ?>
+
+    <div id="tripList">
     <?php foreach ($trips as $t):
         $available = (int) $t["total_seats"] - (int) $t["booked"];
     ?>
 
-    <div class="trip-card">
+    <div class="trip-card<?php echo $available <= 0 ? ' is-full' : ''; ?>"
+         data-time="<?php echo htmlspecialchars($t["departure_time"]); ?>"
+         data-price="<?php echo (int) $t["fare"]; ?>"
+         data-seats="<?php echo max(0, $available); ?>"
+         data-type="<?php echo htmlspecialchars($t["bus_type"]); ?>"
+         data-agency="<?php echo htmlspecialchars($t["agency_name"]); ?>">
         <div class="row align-items-center">
 
             <div class="col-md-3">
@@ -131,12 +194,15 @@ body{ background:#f4f7fb; }
             </div>
 
             <div class="col-md-2 text-center">
-                <?php if ($available >= $passengers): ?>
+                <?php if ($available <= 0): ?>
+                    <span class="badge bg-danger">Sold out</span>
+                <?php elseif ($available <= 5): ?>
+                    <span class="badge bg-warning text-dark">Only <?php echo $available; ?> left!</span>
+                    <?php if ($available < $passengers): ?><div class="small text-muted mt-1">Fewer than your <?php echo $passengers; ?> passengers</div><?php endif; ?>
+                <?php elseif ($available >= $passengers): ?>
                     <span class="badge bg-success"><?php echo $available; ?> seats left</span>
-                <?php elseif ($available > 0): ?>
-                    <span class="badge bg-warning text-dark"><?php echo $available; ?> seats left</span>
                 <?php else: ?>
-                    <span class="badge bg-danger">Fully booked</span>
+                    <span class="badge bg-warning text-dark"><?php echo $available; ?> seats left</span>
                 <?php endif; ?>
             </div>
 
@@ -159,11 +225,48 @@ body{ background:#f4f7fb; }
     </div>
 
     <?php endforeach; ?>
+    </div>
 
 <?php endif; ?>
 
 </div>
+<script>
+(function(){
+    var list=document.getElementById('tripList'); if(!list) return;
+    var cards=[].slice.call(list.querySelectorAll('.trip-card'));
+    var sortBy=document.getElementById('sortBy'), ag=document.getElementById('filterAgency'),
+        hide=document.getElementById('hideFull'), chips=document.getElementById('typeChips'),
+        count=document.getElementById('filterCount'), type='';
+    if(!sortBy) return;
+    var order=cards.slice();
+    function apply(){
+        var mode=sortBy.value, a=ag?ag.value:'', h=hide.checked, shown=0;
+        var sorted=order.slice().sort(function(x,y){
+            if(mode==='price') return (+x.dataset.price)-(+y.dataset.price)||x.dataset.time.localeCompare(y.dataset.time);
+            if(mode==='seats') return (+y.dataset.seats)-(+x.dataset.seats)||x.dataset.time.localeCompare(y.dataset.time);
+            return x.dataset.time.localeCompare(y.dataset.time);
+        });
+        sorted.forEach(function(c){
+            var ok=(!type||c.dataset.type===type)&&(!a||c.dataset.agency===a)&&!(h&&+c.dataset.seats===0);
+            c.style.display=ok?'':'none'; if(ok) shown++; list.appendChild(c);
+        });
+        count.textContent=shown+' of '+cards.length+' trips shown';
+        var none=document.getElementById('noMatch');
+        if(!shown&&!none){none=document.createElement('div');none.id='noMatch';none.className='alert alert-light border text-center';none.textContent='No trips match these filters.';list.appendChild(none);}
+        else if(shown&&none){none.remove();}
+    }
+    sortBy.addEventListener('change',apply); hide.addEventListener('change',apply);
+    if(ag) ag.addEventListener('change',apply);
+    if(chips) chips.addEventListener('click',function(e){
+        var b=e.target.closest('.chip'); if(!b) return;
+        [].forEach.call(chips.children,function(c){c.classList.remove('active');});
+        b.classList.add('active'); type=b.dataset.type; apply();
+    });
+    apply();
+})();
+</script>
 <script src="jquery-3.7.1.min.js"></script>
 <script src="script.js"></script>
+<script src="pwa.js"></script>
 </body>
 </html>
