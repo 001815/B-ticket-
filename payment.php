@@ -73,6 +73,7 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "passenger") {
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 </head>
 <body>
+<?php include __DIR__ . "/account-bar.php"; ?>
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-lg-10">
@@ -148,6 +149,15 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "passenger") {
                                 <p><strong>Departure:</strong> <span id="departure">Loading...</span></p>
                                 <p><strong>Seats:</strong> <span id="seats">Loading...</span></p>
                                 <hr>
+                                <div class="mb-3">
+                                    <label class="form-label small mb-1"><i class="fa fa-tags"></i> Promo code</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" id="promoInput" class="form-control text-uppercase" maxlength="30" placeholder="Enter code" autocomplete="off">
+                                        <button type="button" class="btn btn-outline-primary" id="promoApply">Apply</button>
+                                    </div>
+                                    <div id="promoMsg" class="small mt-1"></div>
+                                </div>
+                                <p class="mb-1 small text-muted" id="wasRow" style="display:none">Original price: <s id="wasAmount"></s></p>
                                 <p class="mb-0">
                                     <strong>Total:</strong>
                                     <span class="text-primary fw-bold" id="amount">XAF 0</span>
@@ -177,6 +187,7 @@ try {
 
 let tripFare = 0;
 let totalAmount = 0;
+let appliedPromo = "";
 
 $(document).ready(function () {
     loadSummary();
@@ -227,6 +238,38 @@ function loadSummary() {
         }
     });
 }
+
+function applyPromo() {
+    const code = ($("#promoInput").val() || "").trim();
+    if (!code) { $("#promoMsg").attr("class", "small mt-1 text-danger").text("Enter a promo code."); return; }
+    if (!tripFare) return;
+    $("#promoApply").prop("disabled", true);
+    $.ajax({
+        url: API_URL + "promo-check.php", method: "POST", dataType: "json",
+        data: { trip_id: tripId, seats: selectedSeats.length, code: code },
+        success: function (res) {
+            if (res && res.valid) {
+                appliedPromo = res.code;
+                totalAmount = Number(res.total);
+                $("#amount").text("XAF " + totalAmount.toLocaleString());
+                $("#wasAmount").text("XAF " + (tripFare * selectedSeats.length).toLocaleString());
+                $("#wasRow").show();
+                $("#promoMsg").attr("class", "small mt-1 text-success")
+                    .text(res.label + " - you save XAF " + Number(res.saved).toLocaleString());
+            } else {
+                appliedPromo = "";
+                totalAmount = tripFare * selectedSeats.length;
+                $("#amount").text("XAF " + totalAmount.toLocaleString());
+                $("#wasRow").hide();
+                $("#promoMsg").attr("class", "small mt-1 text-danger").text((res && res.message) || "Invalid promo code.");
+            }
+        },
+        error: function () { $("#promoMsg").attr("class", "small mt-1 text-danger").text("Could not check the code. Try again."); },
+        complete: function () { $("#promoApply").prop("disabled", false); }
+    });
+}
+$(document).on("click", "#promoApply", applyPromo);
+$(document).on("keydown", "#promoInput", function (e) { if (e.key === "Enter") { e.preventDefault(); applyPromo(); } });
 
 function selectPayment(method, element) {
     paymentMethod = method;
@@ -373,7 +416,7 @@ $("#paymentForm").on("submit", function (event) {
 
     if (!validateMethodForm()) return;
 
-    if (!tripId || selectedSeats.length === 0 || totalAmount <= 0) {
+    if (!tripId || selectedSeats.length === 0 || !tripFare) {
         alert("Booking summary is not ready. Please reload the page.");
         return;
     }
@@ -400,6 +443,7 @@ $("#paymentForm").on("submit", function (event) {
             full_name: $("input[name='full_name']").val().trim(),
             phone: payerPhone,
             payment_method: paymentMethod,
+            promo_code: appliedPromo,
             demo_payment: "1"
         },
         success: function (res) {

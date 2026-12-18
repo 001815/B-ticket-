@@ -322,7 +322,8 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
             background: #232b3d;
             color: #e5e9f0;
         }
-    </style>
+        .main-content{overflow-x:hidden}
+</style>
 
     <style>
         .chart-box {
@@ -446,6 +447,78 @@ $adminName = $_SESSION["full_name"] ?? "Super Administrator";
                 </div>
 
             </div>
+
+            <!-- ================= SALES REPORT ================= -->
+
+            <div class="chart-box mb-4" id="salesReport">
+                <h6 class="fw-bold mb-3"><i class="fa fa-file-csv text-success"></i> Sales report</h6>
+                <form id="srForm" class="row g-2 align-items-end">
+                    <div class="col-6 col-md-3"><label class="form-label small mb-1">From</label><input type="date" id="srFrom" class="form-control form-control-sm"></div>
+                    <div class="col-6 col-md-3"><label class="form-label small mb-1">To</label><input type="date" id="srTo" class="form-control form-control-sm"></div>
+                    <div class="col-6 col-md-2"><label class="form-label small mb-1">Group by</label>
+                        <select id="srGroup" class="form-select form-select-sm"><option value="agency">Agency</option><option value="day">Day</option><option value="month">Month</option></select></div>
+                    <div class="col-6 col-md-2"><label class="form-label small mb-1">Agency</label>
+                        <select id="srAgency" class="form-select form-select-sm"><option value="0">All</option></select></div>
+                    <div class="col-12 col-md-2 d-flex gap-2">
+                        <button class="btn btn-primary btn-sm flex-fill" type="submit">Show</button>
+                        <a class="btn btn-success btn-sm flex-fill" id="srCsv" href="#"><i class="fa fa-download"></i> CSV</a>
+                    </div>
+                </form>
+                <div id="srMsg" class="small mt-2"></div>
+                <div class="table-responsive mt-2">
+                    <table class="table table-sm align-middle mb-0" id="srTable" style="display:none">
+                        <thead><tr><th id="srHead">Agency</th><th class="text-end">Seats sold</th><th class="text-end">Trips</th><th class="text-end">Revenue (XAF)</th></tr></thead>
+                        <tbody></tbody>
+                        <tfoot><tr class="fw-bold"><td>Total</td><td class="text-end" id="srTotSeats"></td><td></td><td class="text-end" id="srTotRev"></td></tr></tfoot>
+                    </table>
+                </div>
+                <div class="small text-muted mt-2">Counts confirmed tickets by booking date. The CSV opens in Excel.</div>
+            </div>
+
+            <script>
+            (function () {
+                function ymd(d) { return d.toISOString().slice(0, 10); }
+                var f = document.getElementById("srForm"), msg = document.getElementById("srMsg");
+                var to = new Date(), from = new Date(Date.now() - 29 * 86400000);
+                document.getElementById("srTo").value = ymd(to);
+                document.getElementById("srFrom").value = ymd(from);
+                function qs(extra) {
+                    return "from=" + encodeURIComponent(document.getElementById("srFrom").value) +
+                        "&to=" + encodeURIComponent(document.getElementById("srTo").value) +
+                        "&group=" + document.getElementById("srGroup").value +
+                        "&agency_id=" + document.getElementById("srAgency").value + (extra || "");
+                }
+                function setCsv() { document.getElementById("srCsv").href = "api/sales-report.php?" + qs("&format=csv"); }
+                function esc2(t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
+                function run() {
+                    setCsv(); msg.className = "small mt-2 text-muted"; msg.textContent = "Loading...";
+                    fetch("api/sales-report.php?" + qs(), { credentials: "same-origin" })
+                        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+                        .then(function (x) {
+                            var t = document.getElementById("srTable");
+                            if (!x.ok) { t.style.display = "none"; msg.className = "small mt-2 text-danger"; msg.textContent = x.j.error || "Could not load the report."; return; }
+                            var g = document.getElementById("srGroup").value;
+                            document.getElementById("srHead").textContent = g === "agency" ? "Agency" : (g === "month" ? "Month" : "Date");
+                            var body = t.querySelector("tbody");
+                            body.innerHTML = x.j.rows.map(function (r) {
+                                return "<tr><td>" + esc2(r.label) + '</td><td class="text-end">' + r.seats + '</td><td class="text-end">' + r.trips + '</td><td class="text-end">' + Math.round(r.revenue).toLocaleString("en-US") + "</td></tr>";
+                            }).join("");
+                            document.getElementById("srTotSeats").textContent = x.j.totals.seats;
+                            document.getElementById("srTotRev").textContent = Math.round(x.j.totals.revenue).toLocaleString("en-US");
+                            t.style.display = x.j.rows.length ? "" : "none";
+                            msg.className = "small mt-2 text-muted"; msg.textContent = x.j.rows.length ? "" : "No sales in this period.";
+                        })
+                        .catch(function () { msg.className = "small mt-2 text-danger"; msg.textContent = "Could not load the report."; });
+                }
+                f.addEventListener("submit", function (e) { e.preventDefault(); run(); });
+                ["srFrom", "srTo", "srGroup", "srAgency"].forEach(function (id) { document.getElementById(id).addEventListener("change", setCsv); });
+                fetch("api/get-agencies.php", { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (rows) {
+                    var sel = document.getElementById("srAgency");
+                    (Array.isArray(rows) ? rows : []).forEach(function (a) { var o = document.createElement("option"); o.value = a.id; o.textContent = a.name; sel.appendChild(o); });
+                }).catch(function () {});
+                run();
+            })();
+            </script>
 
             <!-- ================= CHARTS ================= -->
 

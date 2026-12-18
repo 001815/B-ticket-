@@ -38,6 +38,7 @@ body{background:#f4f7fb}
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 </head>
 <body>
+<?php include __DIR__ . "/account-bar.php"; ?>
 
 <div class="page-head">
     <div class="container" style="max-width:820px">
@@ -120,6 +121,7 @@ body{background:#f4f7fb}
             var k = kind(b), buttons = "";
             if (b.status !== "Cancelled") buttons += '<a class="btn btn-sm btn-primary" href="confirmation.php?booking=' + b.id + '"><i class="fa fa-qrcode"></i> View / print ticket</a> ';
             if (k === "upcoming" && b.status === "Confirmed") buttons += '<button class="btn btn-sm btn-outline-danger" data-cancel="' + b.id + '"><i class="fa fa-xmark"></i> Cancel</button> ';
+            if (k !== "upcoming" || b.status === "Cancelled") buttons += '<a class="btn btn-sm btn-outline-primary" href="index.php?from=' + encodeURIComponent(b.from_city) + '&to=' + encodeURIComponent(b.to_city) + '"><i class="fa fa-rotate-right"></i> Book again</a> ';
             if (b.can_review) buttons += '<button class="btn btn-sm btn-outline-warning" data-review="' + b.id + '"><i class="fa fa-star"></i> Rate trip</button>';
             else if (b.reviewed) buttons += '<small class="text-muted"><i class="fa fa-circle-check text-success"></i> Reviewed</small>';
             return '<div class="tk ' + k + '">' +

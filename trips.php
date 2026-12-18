@@ -85,6 +85,7 @@ body{ background:#f4f7fb; }
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 </head>
 <body>
+<?php include __DIR__ . "/account-bar.php"; ?>
 
 <div class="search-summary">
     <div class="container d-flex justify-content-between align-items-center flex-wrap">
@@ -217,11 +218,27 @@ body{ background:#f4f7fb; }
                         Book
                     </a>
                 <?php else: ?>
-                    <button class="btn btn-secondary btn-sm w-100" disabled>Book</button>
+                    <button type="button" class="btn btn-outline-warning btn-sm w-100 wl-open" data-trip="<?php echo (int) $t["id"]; ?>">Waiting list</button>
                 <?php endif; ?>
             </div>
 
         </div>
+        <?php if ($available <= 0): ?>
+        <div class="wl-box mt-3" id="wl-<?php echo (int) $t["id"]; ?>" style="display:none">
+            <?php if (($_SESSION["role"] ?? "") === "passenger"): ?>
+            <form class="wl-form row g-2" data-trip="<?php echo (int) $t["id"]; ?>">
+                <div class="col-12"><div class="small text-muted">This trip is full. Leave your number and the agency will call you if a seat is freed.</div></div>
+                <div class="col-md-4"><input name="full_name" class="form-control form-control-sm" placeholder="Your name" maxlength="120" value="<?php echo htmlspecialchars($_SESSION["full_name"] ?? ""); ?>" required></div>
+                <div class="col-md-4"><input name="phone" type="tel" class="form-control form-control-sm" placeholder="6XXXXXXXX" maxlength="20" value="<?php echo htmlspecialchars($_SESSION["phone"] ?? ""); ?>" required></div>
+                <div class="col-6 col-md-2"><select name="seats" class="form-select form-select-sm"><?php for ($i = 1; $i <= 5; $i++) echo "<option value=\"$i\">$i seat" . ($i > 1 ? "s" : "") . "</option>"; ?></select></div>
+                <div class="col-6 col-md-2"><button class="btn btn-warning btn-sm w-100" type="submit">Join</button></div>
+                <div class="col-12 wl-msg small"></div>
+            </form>
+            <?php else: ?>
+            <div class="small">This trip is full. <a href="login.php?redirect=<?php echo urlencode("trips.php?" . http_build_query(["from" => $from, "to" => $to, "travel_date" => $travelDate, "passengers" => $passengers])); ?>">Log in</a> as a passenger to join the waiting list.</div>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
     </div>
 
     <?php endforeach; ?>
@@ -230,6 +247,23 @@ body{ background:#f4f7fb; }
 <?php endif; ?>
 
 </div>
+<script>
+(function(){
+    document.addEventListener('click',function(e){
+        var b=e.target.closest('.wl-open'); if(!b) return;
+        var box=document.getElementById('wl-'+b.dataset.trip); if(box) box.style.display=box.style.display==='none'?'':'none';
+    });
+    document.addEventListener('submit',function(e){
+        var f=e.target.closest('.wl-form'); if(!f) return; e.preventDefault();
+        var msg=f.querySelector('.wl-msg'), btn=f.querySelector('button[type=submit]'); btn.disabled=true;
+        var d=new URLSearchParams(new FormData(f)); d.set('trip_id',f.dataset.trip);
+        fetch('api/waitlist-join.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:d.toString()})
+          .then(function(r){return r.json().catch(function(){return {};});})
+          .then(function(j){ msg.className='wl-msg small '+(j.success?'text-success':'text-danger'); msg.textContent=j.message||j.error||'Could not join the list.'; if(j.success){btn.textContent='Joined';} else {btn.disabled=false;} })
+          .catch(function(){ msg.className='wl-msg small text-danger'; msg.textContent='Network problem. Please try again.'; btn.disabled=false; });
+    });
+})();
+</script>
 <script>
 (function(){
     var list=document.getElementById('tripList'); if(!list) return;

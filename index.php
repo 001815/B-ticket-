@@ -1387,7 +1387,7 @@ All Rights Reserved.
 <a
 href="https://wa.me/237653008776"
 class="btn btn-success rounded-circle shadow-lg"
-style="position:fixed;bottom:25px;right:25px;width:60px;height:60px;display:flex;align-items:center;justify-content:center;z-index:1000;">
+style="position:fixed;bottom:14px;right:12px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;z-index:1000;opacity:.92;" aria-label="Chat on WhatsApp">
 
 <i class="fab fa-whatsapp fa-xl"></i>
 
@@ -1396,7 +1396,7 @@ style="position:fixed;bottom:25px;right:25px;width:60px;height:60px;display:flex
 <button
 id="topBtn"
 class="btn btn-primary rounded-circle shadow"
-style="position:fixed;bottom:100px;right:25px;width:55px;height:55px;display:none;z-index:999;">
+style="position:fixed;bottom:72px;right:14px;width:44px;height:44px;display:none;z-index:999;">
 
 <i class="fas fa-arrow-up"></i>
 
@@ -1495,6 +1495,20 @@ alert("Newsletter integration will be activated after backend setup.");
         next.style.opacity = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 8 ? ".35" : "1";
     }
     strip.addEventListener("scroll", edges, { passive: true }); window.addEventListener("resize", edges); edges();
+})();
+</script>
+<script>
+(function(){
+  try{
+    var q=new URLSearchParams(location.search), f=q.get('from'), t=q.get('to'), d=q.get('date');
+    if(!f&&!t) return;
+    var from=document.getElementById('from'), to=document.getElementById('to'), date=document.getElementById('travelDate');
+    function pick(sel,v){ if(!sel||!v) return; for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value===v){ sel.value=v; sel.dispatchEvent(new Event('change')); return; } } }
+    pick(from,f); pick(to,t);
+    if(date&&d&&/^\d{4}-\d{2}-\d{2}$/.test(d)) date.value=d;
+    var form=document.getElementById('searchForm');
+    if(form){ form.scrollIntoView({behavior:'smooth',block:'center'}); if(date) setTimeout(function(){ try{date.focus();}catch(e){} },600); }
+  }catch(e){}
 })();
 </script>
 <script src="pwa.js"></script>

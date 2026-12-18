@@ -128,6 +128,7 @@ body{
 </head>
 
 <body>
+<?php include __DIR__ . "/account-bar.php"; ?>
 
 <div class="container py-5">
 

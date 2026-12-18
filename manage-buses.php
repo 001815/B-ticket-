@@ -168,6 +168,10 @@ Manage Trips
     <i class="fa fa-clipboard-check"></i> Boarding
 </a>
 
+<a href="promotions.php">
+    <i class="fa fa-tags"></i> Promos &amp; Waitlist
+</a>
+
 <a href="manage-bookings.php">
 
 <i class="fa fa-ticket"></i>

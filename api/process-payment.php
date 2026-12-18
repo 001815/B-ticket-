@@ -125,10 +125,28 @@ try {
         ], 400);
     }
 
-    $totalAmount = $fare * count($normalizedSeats);
     $reference = generate_reference($conn);
 
     $conn->beginTransaction();
+
+    // Optional promo code (checked inside the transaction so max_uses can't be exceeded).
+    $promo = null;
+    if (trim((string) ($_POST["promo_code"] ?? "")) !== "") {
+        // Only loaded when a code is used, so normal bookings never depend on this file.
+        require_once __DIR__ . "/promo-common.php";
+        $promoCode = promo_clean_code($_POST["promo_code"]);
+        if (!promo_tables_ready($conn)) {
+            $conn->rollBack();
+            json_response(["success" => false, "message" => "Promo codes are not available yet."], 400);
+        }
+        [$promo, $promoErr] = promo_lookup($conn, $promoCode, $trip, true);
+        if (!$promo) {
+            $conn->rollBack();
+            json_response(["success" => false, "message" => $promoErr], 400);
+        }
+        $fare = promo_seat_price($fare, $promo);
+    }
+    $totalAmount = $fare * count($normalizedSeats);
 
     // Recheck selected seats while creating the booking.
     $placeholders = implode(",", array_fill(0, count($normalizedSeats), "?"));
@@ -198,13 +216,18 @@ try {
         $demoTransactionRef
     ]);
 
+    if ($promo) {
+        $conn->prepare("UPDATE promo_codes SET used_count = used_count + 1 WHERE id = ?")->execute([$promo["id"]]);
+    }
+
     if (function_exists("log_activity")) {
         log_activity(
             $conn,
             $trip["agency_id"],
             $userId,
             "DEMO payment completed for booking $reference (" .
-            count($normalizedSeats) . " seat(s)); method: $paymentMethod."
+            count($normalizedSeats) . " seat(s)); method: $paymentMethod." .
+            ($promo ? " Promo " . $promo["code"] . " used." : "")
         );
     }
 

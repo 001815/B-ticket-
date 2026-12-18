@@ -121,6 +121,7 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "passenger") {
 </head>
 
 <body>
+<?php include __DIR__ . "/account-bar.php"; ?>
 
     <div class="container py-5">
 

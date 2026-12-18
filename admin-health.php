@@ -44,11 +44,11 @@ try {
 }
 
 if ($conn instanceof PDO) {
-    $tables = ["users", "agencies", "agency_settings", "buses", "trips", "bookings", "payments", "activity_logs", "password_resets", "reviews"];
+    $tables = ["users", "agencies", "agency_settings", "buses", "trips", "bookings", "payments", "activity_logs", "password_resets", "reviews", "promo_codes", "waiting_list"];
     $existing = $conn->query("SHOW TABLES")->fetchAll(PDO::FETCH_COLUMN);
     foreach ($tables as $t) {
         $has = in_array($t, $existing, true);
-        $detail = "missing - import schema.sql";
+        $detail = "missing - run the latest migration-*.sql file in phpMyAdmin";
         if ($has) {
             try { $detail = number_format((int) $conn->query("SELECT COUNT(*) FROM `$t`")->fetchColumn()) . " rows"; }
             catch (Throwable $e) { $detail = "exists, could not be read"; }
@@ -56,7 +56,7 @@ if ($conn instanceof PDO) {
         add($checks, "Database tables", $has, $t, $detail);
     }
 
-    $cols = ["users" => ["failed_logins", "locked_until"], "bookings" => ["cancel_token"], "password_resets" => ["attempts"]];
+    $cols = ["users" => ["failed_logins", "locked_until"], "bookings" => ["cancel_token", "boarded_at"], "password_resets" => ["attempts"]];
     foreach ($cols as $t => $list) {
         foreach ($list as $c) {
             try {

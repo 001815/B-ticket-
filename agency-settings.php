@@ -110,6 +110,10 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "agency") {
                 <i class="fa fa-clipboard-check"></i> Boarding
             </a>
 
+            <a href="promotions.php">
+                <i class="fa fa-tags"></i> Promos &amp; Waitlist
+            </a>
+
             <a href="manage-buses.php">
                 <i class="fa fa-bus"></i>
                 Manage Buses

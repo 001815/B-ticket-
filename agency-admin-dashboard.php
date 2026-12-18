@@ -158,6 +158,10 @@ body.dark-mode .agency-eyebrow,body.dark-mode .agency-welcome .agency-subtitle{c
             <i class="fa fa-clipboard-check"></i> Boarding
         </a>
 
+        <a href="promotions.php">
+            <i class="fa fa-tags"></i> Promos &amp; Waitlist
+        </a>
+
         <a href="manage-bookings.php">
             <i class="fa fa-ticket"></i> Bookings
         </a>
