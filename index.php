@@ -128,6 +128,9 @@ transition:.3s;
 
 }
 
+.navbar .navbar-brand{color:#0d6efd !important}
+.navbar .navbar-toggler{border:1px solid #9db8e8;padding:6px 10px;margin-left:auto}
+.navbar .navbar-toggler:focus{box-shadow:0 0 0 3px rgba(13,110,253,.25)}
 .acct-avatar{position:relative;width:34px;height:34px;border-radius:50%;background:#0d6efd;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;flex:0 0 34px}
 .acct-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .navbar-brand img{
@@ -348,7 +351,7 @@ margin-bottom:20px;
 
 <!-- Navbar -->
 
-<nav class="navbar navbar-expand-lg fixed-top">
+<nav class="navbar navbar-expand-lg navbar-light fixed-top">
 
 <div class="container">
 
@@ -360,7 +363,7 @@ margin-bottom:20px;
 
 </a>
 
-<button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Open menu">
 
 <span class="navbar-toggler-icon"></span>
 
