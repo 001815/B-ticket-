@@ -61,6 +61,7 @@ if (!isset($_SESSION["user_id"])) {
             margin-bottom: 10px;
             border-radius: 8px;
         }
+        .main-content{overflow-x:hidden}
     </style>
 
     <link rel="stylesheet" href="mobile-nav.css">
@@ -88,7 +89,7 @@ if (!isset($_SESSION["user_id"])) {
 
             <a href="index.php">
                 <i class="fa fa-home"></i>
-                Dashboard
+                Home
             </a>
 
             <a href="index.php">
@@ -96,7 +97,7 @@ if (!isset($_SESSION["user_id"])) {
                 Search Trips
             </a>
 
-            <a href="profile.php">
+            <a href="my-tickets.php">
                 <i class="fa fa-ticket"></i>
                 My Bookings
             </a>

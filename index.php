@@ -128,6 +128,8 @@ transition:.3s;
 
 }
 
+.acct-avatar{position:relative;width:34px;height:34px;border-radius:50%;background:#0d6efd;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;flex:0 0 34px}
+.acct-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .navbar-brand img{
 
 width:55px;
@@ -387,26 +389,51 @@ margin-bottom:20px;
 </li>
 
 <?php if (isset($_SESSION["user_id"])): ?>
+<?php
+$navRole = $_SESSION["role"] ?? "";
+$navName = trim((string) ($_SESSION["full_name"] ?? "")) ?: "My account";
+$navFirst = explode(" ", $navName)[0];
+$navPhoto = "";
+if ($navRole === "passenger") {
+    try {
+        $ps = $conn->prepare("SELECT photo FROM users WHERE id = ?");
+        $ps->execute([(int) $_SESSION["user_id"]]);
+        $pv = $ps->fetchColumn();
+        if ($pv) { $navPhoto = "uploads/" . $pv; }
+    } catch (Throwable $e) { $navPhoto = ""; }
+}
+?>
+<?php if ($navRole === "passenger"): ?>
+
+<li class="nav-item dropdown ms-lg-3">
+<a class="nav-link dropdown-toggle d-flex align-items-center gap-2 fw-semibold" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+<span class="acct-avatar">
+<?php if ($navPhoto): ?>
+<img src="<?php echo htmlspecialchars($navPhoto); ?>" alt="" onerror="this.remove()">
+<?php endif; ?>
+<?php echo htmlspecialchars(mb_strtoupper(mb_substr($navName, 0, 1))); ?>
+</span>
+<span>Hi, <?php echo htmlspecialchars($navFirst); ?></span>
+</a>
+<ul class="dropdown-menu dropdown-menu-end shadow border-0">
+<li><a class="dropdown-item" href="profile.php"><i class="fa fa-user me-2 text-primary"></i>My Profile</a></li>
+<li><a class="dropdown-item" href="my-tickets.php"><i class="fa fa-ticket me-2 text-primary"></i>My Tickets</a></li>
+<li><hr class="dropdown-divider"></li>
+<li><a class="dropdown-item text-danger" href="logout.php"><i class="fa fa-right-from-bracket me-2"></i>Logout</a></li>
+</ul>
+</li>
+
+<?php else: ?>
 
 <li class="nav-item ms-lg-3">
-
-<a href="<?php echo ($_SESSION["role"] ?? "") === "admin" ? "super-dashboard.php" : (($_SESSION["role"] ?? "") === "agency" ? "agency-admin-dashboard.php" : "profile.php"); ?>" class="btn btn-primary px-4">
-
-<?php echo ($_SESSION["role"] ?? "") === "passenger" ? "My Profile" : "Dashboard"; ?>
-
-</a>
-
+<a href="<?php echo $navRole === "admin" ? "super-dashboard.php" : "agency-admin-dashboard.php"; ?>" class="btn btn-primary px-4">Dashboard</a>
 </li>
 
 <li class="nav-item ms-lg-2">
-
-<a href="logout.php" class="btn btn-outline-primary px-4">
-
-Logout
-
-</a>
-
+<a href="logout.php" class="btn btn-outline-primary px-4">Logout</a>
 </li>
+
+<?php endif; ?>
 
 <?php else: ?>
 
